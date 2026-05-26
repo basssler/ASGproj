@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admin Review Queue - Senate Governance Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#e8e8e8",
+                        "inverse-on-surface": "#f1f1f1",
+                        "on-tertiary-fixed": "#001c38",
+                        "on-tertiary-fixed-variant": "#004882",
+                        "surface-container-highest": "#e2e2e2",
+                        "surface-bright": "#f9f9f9",
+                        "tertiary-fixed-dim": "#a3c9ff",
+                        "on-tertiary-container": "#a3c9ff",
+                        "surface-tint": "#ad2e40",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#e4e2e1",
+                        "inverse-primary": "#ffb3b5",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed": "#d3e4ff",
+                        "on-primary-container": "#ffb3b5",
+                        "primary-fixed": "#ffdada",
+                        "on-secondary-fixed-variant": "#474747",
+                        "primary": "#7c0320",
+                        "outline-variant": "#dfbfbf",
+                        "on-surface": "#1a1c1c",
+                        "on-primary-fixed": "#40000c",
+                        "primary-fixed-dim": "#ffb3b5",
+                        "on-error-container": "#93000a",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-low": "#f3f3f3",
+                        "on-error": "#ffffff",
+                        "on-surface-variant": "#584142",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-container": "#155491",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed-variant": "#8c142a",
+                        "secondary-fixed-dim": "#c8c6c6",
+                        "secondary": "#5f5e5e",
+                        "surface": "#f9f9f9",
+                        "secondary-fixed": "#e4e2e1",
+                        "background": "#f9f9f9",
+                        "surface-container": "#eeeeee",
+                        "primary-container": "#9d2235",
+                        "outline": "#8b7071",
+                        "on-secondary-container": "#656464",
+                        "surface-dim": "#dadada",
+                        "inverse-surface": "#2f3131",
+                        "error": "#ba1a1a",
+                        "on-background": "#1a1c1c",
+                        "surface-variant": "#e2e2e2",
+                        "tertiary": "#003d6f"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "base": "8px",
+                        "lg": "24px",
+                        "sm": "8px",
+                        "container-max": "1280px",
+                        "md": "16px",
+                        "xs": "4px",
+                        "xl": "32px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Public Sans"],
+                        "headline-sm": ["Public Sans"],
+                        "title-lg": ["Public Sans"],
+                        "label-md": ["Public Sans"],
+                        "headline-lg-mobile": ["Public Sans"],
+                        "headline-md": ["Public Sans"],
+                        "body-lg": ["Public Sans"],
+                        "body-md": ["Public Sans"],
+                        "headline-lg": ["Public Sans"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Public Sans', sans-serif; background-color: #F2F2F2; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface flex min-h-screen">
+<!-- SideNavBar -->
+<nav class="w-64 h-full border-r border-outline-variant bg-surface dark:bg-surface-dim border-r border-outline-variant/50 fixed left-0 top-0 h-screen flex flex-col py-6 overflow-y-auto hidden md:flex z-50">
+<div class="px-6 mb-8 flex flex-col items-center">
+<img alt="ASG Senate Seal" class="w-16 h-16 mb-4 rounded-full shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI_2LoT0zziHdyIE8F-RCPqhnaKGvd3nf8H3wm-XvkqmIdIMfa__yxPvxYhKjl61aoZ1cqYUnvy-Th_zH8x97k41KfvD9r1PnI_P9qKmHkhSkQL21nc484YUwflTE7bMYxHqxmN0uWey4IeOEpjiGg_KXXa3M2I_wP0hJaqKbVEjJuqLae5mEd-Ul-o7VdOt_Mrsv_t5n4eL7bo3PKVZQ0a9TuATC1epd7n8Cdein4iq9nIYeYYm9lp37GNM_1Y6Ir1Nf0B5LR5qF4"/>
+<h1 class="font-headline-sm text-headline-sm font-bold text-primary dark:text-primary-fixed-dim">ASG Senate</h1>
+<p class="font-label-md text-label-md text-secondary">Governance Portal</p>
+</div>
+<div class="flex flex-col gap-1 flex-grow">
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'wght' 400;">dashboard</span>
+<span class="font-body-md text-body-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'wght' 400;">gavel</span>
+<span class="font-body-md text-body-md">Legislation</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'wght' 400;">groups</span>
+<span class="font-body-md text-body-md">Committees</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'wght' 400;">event</span>
+<span class="font-body-md text-body-md">Meetings</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'wght' 400;">how_to_vote</span>
+<span class="font-body-md text-body-md">Live Voting</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'wght' 400;">history</span>
+<span class="font-body-md text-body-md">Vote Records</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'wght' 400;">person</span>
+<span class="font-body-md text-body-md">Members</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 border-l-4 border-primary text-primary font-bold bg-surface-container-high hover:bg-surface-container-low transition-colors duration-200 opacity-90 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'wght' 400; 'FILL' 1;">fact_check</span>
+<span class="font-body-md text-body-md">Admin Review</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'wght' 400;">settings</span>
+<span class="font-body-md text-body-md">Settings</span>
+</a>
+</div>
+<div class="px-4 mt-auto mb-6">
+<button class="w-full bg-primary-container text-on-primary py-2 px-4 rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Propose Legislation</button>
+</div>
+</nav>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col md:ml-64 w-full bg-surface-container-lowest">
+<!-- TopAppBar -->
+<header class="w-full h-16 bg-surface-bright dark:bg-surface-container-low border-b border-outline-variant/50 shadow-sm flex justify-between items-center px-lg sticky top-0 z-40 bg-surface-bright/95 backdrop-blur ml-0">
+<div class="flex items-center gap-4">
+<button class="md:hidden text-on-surface p-2">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<span class="font-headline-md text-headline-md font-extrabold text-primary dark:text-primary-fixed-dim">Senate Governance Portal</span>
+</div>
+<div class="flex items-center gap-6">
+<button class="text-secondary hover:text-primary dark:hover:text-primary-fixed cursor-pointer transition-all">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-secondary hover:text-primary dark:hover:text-primary-fixed cursor-pointer transition-all">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+<div class="hidden md:flex gap-4 items-center">
+<span class="text-secondary font-medium font-body-md text-body-md hover:text-primary cursor-pointer transition-all">Support</span>
+<div class="flex items-center gap-2 cursor-pointer hover:text-primary transition-all">
+<img alt="User profile photo" class="w-8 h-8 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuByO2UYahvjVWx8rCXLCl_3yEws3lHPx1wLzpDneecKd-B3HQJ1nOyrbg_vkZWWFwdzzGy5pqvJ5ChXCMwivqOIINMNWmL02S_NPgKMNnUq1hPxtOb5EVBObimxZ6VEgTaR0RUMOWIp8zXw4_r9stSxokftgRLHgtY5rf-Cws1mtrowTrnre-Di_tTFzoF2WspQ7HnkDk-i81hioChXJAK5ML4KVrkUJU2MGi0HKS5qwEki2M3-RD9ZJRNVc6SpXeEf3ZwUxoK672-h"/>
+<span class="text-primary font-bold border-b-2 border-primary pb-1 font-body-md text-body-md">Profile</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Canvas -->
+<main class="flex-1 p-md md:p-lg max-w-container-max mx-auto w-full overflow-y-auto grid grid-cols-1 xl:grid-cols-12 gap-lg">
+<!-- Page Header -->
+<div class="xl:col-span-12 flex justify-between items-end mb-4">
+<div>
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-2">Admin Review Queue</h2>
+<p class="font-body-lg text-body-lg text-secondary">Manage and process pending legislative drafts before first reading.</p>
+</div>
+<div class="flex gap-4">
+<div class="bg-surface-container px-4 py-2 rounded-lg border border-outline-variant text-center">
+<span class="block font-label-md text-label-md text-secondary uppercase">Pending Drafts</span>
+<span class="block font-headline-md text-headline-md text-on-surface">14</span>
+</div>
+<div class="bg-surface-container px-4 py-2 rounded-lg border border-outline-variant text-center">
+<span class="block font-label-md text-label-md text-secondary uppercase">Urgent Review</span>
+<span class="block font-headline-md text-headline-md text-primary">3</span>
+</div>
+</div>
+</div>
+<!-- Queue Table (Left Column on XL) -->
+<div class="xl:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.05)] overflow-hidden flex flex-col">
+<div class="p-md border-b border-outline-variant/50 bg-surface flex justify-between items-center">
+<h3 class="font-title-lg text-title-lg text-on-surface">Queue</h3>
+<div class="flex items-center gap-2 border border-outline-variant rounded-lg px-3 py-1.5 bg-surface-container-lowest">
+<span class="material-symbols-outlined text-secondary text-sm">search</span>
+<input class="border-none focus:ring-0 text-sm bg-transparent w-48 text-body-md p-0 h-6" placeholder="Search ID or Title..." type="text"/>
+</div>
+</div>
+<div class="overflow-x-auto flex-1">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant/50 bg-surface-container-low">
+<th class="p-4 font-label-md text-label-md text-secondary uppercase">Bill ID</th>
+<th class="p-4 font-label-md text-label-md text-secondary uppercase">Title</th>
+<th class="p-4 font-label-md text-label-md text-secondary uppercase">Sponsor</th>
+<th class="p-4 font-label-md text-label-md text-secondary uppercase">Date</th>
+<th class="p-4 font-label-md text-label-md text-secondary uppercase">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/50 font-body-md text-body-md">
+<!-- Active Row -->
+<tr class="bg-primary-fixed/20 hover:bg-surface-container transition-colors cursor-pointer border-l-4 border-l-primary">
+<td class="p-4 font-bold text-on-surface">S.B. 24-042</td>
+<td class="p-4 font-medium text-on-surface max-w-xs truncate">Digital Student ID Implementation</td>
+<td class="p-4 text-secondary">Sen. Chen</td>
+<td class="p-4 text-secondary">Oct 12</td>
+<td class="p-4">
+<span class="inline-block px-3 py-1 rounded bg-secondary-container text-on-secondary-container font-label-md text-label-md">Pending</span>
+</td>
+</tr>
+<!-- Standard Rows -->
+<tr class="hover:bg-surface-container transition-colors cursor-pointer border-l-4 border-l-transparent">
+<td class="p-4 font-bold text-secondary">S.B. 24-043</td>
+<td class="p-4 font-medium text-on-surface max-w-xs truncate">Sustainability Fund Allocation Q3</td>
+<td class="p-4 text-secondary">Sen. Miller</td>
+<td class="p-4 text-secondary">Oct 12</td>
+<td class="p-4">
+<span class="inline-block px-3 py-1 rounded bg-secondary-container text-on-secondary-container font-label-md text-label-md">Pending</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container transition-colors cursor-pointer border-l-4 border-l-transparent">
+<td class="p-4 font-bold text-secondary">H.R. 24-015</td>
+<td class="p-4 font-medium text-on-surface max-w-xs truncate">Library Extended Hours Resolution</td>
+<td class="p-4 text-secondary">Rep. Davis</td>
+<td class="p-4 text-secondary">Oct 11</td>
+<td class="p-4">
+<span class="inline-block px-3 py-1 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md">Revised</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container transition-colors cursor-pointer border-l-4 border-l-transparent">
+<td class="p-4 font-bold text-secondary">S.B. 24-040</td>
+<td class="p-4 font-medium text-on-surface max-w-xs truncate">Dining Hall Committee Restructuring</td>
+<td class="p-4 text-secondary">Sen. Al-Sayed</td>
+<td class="p-4 text-secondary">Oct 10</td>
+<td class="p-4">
+<span class="inline-block px-3 py-1 rounded bg-secondary-container text-on-secondary-container font-label-md text-label-md">Pending</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container transition-colors cursor-pointer border-l-4 border-l-transparent">
+<td class="p-4 font-bold text-secondary">S.R. 24-008</td>
+<td class="p-4 font-medium text-on-surface max-w-xs truncate">Commendation of Campus Safety Staff</td>
+<td class="p-4 text-secondary">Sen. Rossi</td>
+<td class="p-4 text-secondary">Oct 09</td>
+<td class="p-4">
+<span class="inline-block px-3 py-1 rounded bg-secondary-container text-on-secondary-container font-label-md text-label-md">Pending</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-sm bg-surface border-t border-outline-variant/50 flex justify-center">
+<button class="text-secondary font-label-md text-label-md hover:text-primary py-2 px-4">View All Pending</button>
+</div>
+</div>
+<!-- Detail Panel (Right Column on XL) -->
+<div class="xl:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.05)] flex flex-col relative overflow-hidden">
+<!-- Detail Header -->
+<div class="p-lg border-b border-outline-variant/50 bg-surface">
+<div class="flex justify-between items-start mb-2">
+<span class="font-label-md text-label-md text-primary uppercase tracking-wider">Draft Review</span>
+<span class="font-label-md text-label-md text-secondary">Submitted: Oct 12, 2024</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-1">S.B. 24-042: Digital Student ID Implementation</h3>
+<p class="font-body-md text-body-md text-secondary">Sponsor: Senator Chen | Committee: Student Life</p>
+</div>
+<!-- Detail Content (Scrollable) -->
+<div class="p-lg flex-1 overflow-y-auto bg-surface-container-lowest">
+<div class="mb-6">
+<h4 class="font-title-lg text-title-lg text-on-surface border-b border-outline-variant/50 pb-2 mb-3">Summary</h4>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                            This bill mandates the university administration to integrate digital student identification cards into standard mobile wallet applications (Apple Wallet, Google Wallet) by Fall 2025. The digital ID will provide access to campus buildings, dining halls, and library services, supplementing the physical card system.
+                        </p>
+</div>
+<div class="mb-6">
+<h4 class="font-title-lg text-title-lg text-on-surface border-b border-outline-variant/50 pb-2 mb-3">Draft Document</h4>
+<div class="border border-outline-variant rounded-lg p-md bg-surface flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-3xl">description</span>
+<div>
+<span class="block font-body-md text-body-md font-bold text-on-surface">SB_24-042_Draft_v1.pdf</span>
+<span class="block font-label-md text-label-md text-secondary">1.2 MB • 4 pages</span>
+</div>
+</div>
+<button class="text-primary hover:bg-primary-fixed/30 p-2 rounded transition-colors">
+<span class="material-symbols-outlined">download</span>
+</button>
+</div>
+</div>
+<!-- Admin Decision Area -->
+<div class="bg-surface-container-low p-md rounded-lg border border-outline-variant">
+<h4 class="font-title-lg text-title-lg text-on-surface mb-4">Admin Decision Action</h4>
+<div class="mb-4">
+<label class="block font-label-md text-label-md text-secondary mb-2">Review Notes (Visible to Sponsor)</label>
+<textarea class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg p-3 font-body-md text-body-md focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none h-24" placeholder="Enter feedback or conditions for acceptance..."></textarea>
+</div>
+<div class="flex gap-3">
+<button class="flex-1 bg-surface-container-lowest border border-[#333333] text-[#333333] py-2 px-4 rounded-lg font-label-md text-label-md hover:bg-surface-container transition-colors flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-sm">edit_note</span>
+                                Return for Revision
+                            </button>
+<button class="flex-1 bg-[#9D2235] text-white py-2 px-4 rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity shadow-sm flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+                                Accept for First Reading
+                            </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

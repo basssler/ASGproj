@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Legislation Tracker - ASG Senate</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#e8e8e8",
+                        "inverse-on-surface": "#f1f1f1",
+                        "on-tertiary-fixed": "#001c38",
+                        "on-tertiary-fixed-variant": "#004882",
+                        "surface-container-highest": "#e2e2e2",
+                        "surface-bright": "#f9f9f9",
+                        "tertiary-fixed-dim": "#a3c9ff",
+                        "on-tertiary-container": "#a3c9ff",
+                        "surface-tint": "#ad2e40",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#e4e2e1",
+                        "inverse-primary": "#ffb3b5",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed": "#d3e4ff",
+                        "on-primary-container": "#ffb3b5",
+                        "primary-fixed": "#ffdada",
+                        "on-secondary-fixed-variant": "#474747",
+                        "primary": "#7c0320",
+                        "outline-variant": "#dfbfbf",
+                        "on-surface": "#1a1c1c",
+                        "on-primary-fixed": "#40000c",
+                        "primary-fixed-dim": "#ffb3b5",
+                        "on-error-container": "#93000a",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-low": "#f3f3f3",
+                        "on-error": "#ffffff",
+                        "on-surface-variant": "#584142",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-container": "#155491",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed-variant": "#8c142a",
+                        "secondary-fixed-dim": "#c8c6c6",
+                        "secondary": "#5f5e5e",
+                        "surface": "#f9f9f9",
+                        "secondary-fixed": "#e4e2e1",
+                        "background": "#f9f9f9",
+                        "surface-container": "#eeeeee",
+                        "primary-container": "#9d2235",
+                        "outline": "#8b7071",
+                        "on-secondary-container": "#656464",
+                        "surface-dim": "#dadada",
+                        "inverse-surface": "#2f3131",
+                        "error": "#ba1a1a",
+                        "on-background": "#1a1c1c",
+                        "surface-variant": "#e2e2e2",
+                        "tertiary": "#003d6f"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "base": "8px",
+                        "lg": "24px",
+                        "sm": "8px",
+                        "container-max": "1280px",
+                        "md": "16px",
+                        "xs": "4px",
+                        "xl": "32px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Public Sans", "sans-serif"],
+                        "headline-sm": ["Public Sans", "sans-serif"],
+                        "title-lg": ["Public Sans", "sans-serif"],
+                        "label-md": ["Public Sans", "sans-serif"],
+                        "headline-lg-mobile": ["Public Sans", "sans-serif"],
+                        "headline-md": ["Public Sans", "sans-serif"],
+                        "body-lg": ["Public Sans", "sans-serif"],
+                        "body-md": ["Public Sans", "sans-serif"],
+                        "headline-lg": ["Public Sans", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap');
+        
+        /* Custom Scrollbar for the table container */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f3f3f3; 
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #dfbfbf; 
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #8b7071; 
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex">
+<!-- SideNavBar -->
+<nav class="w-64 h-full border-r border-outline-variant/50 bg-surface fixed left-0 top-0 flex flex-col py-6 overflow-y-auto z-50">
+<!-- Brand / Header -->
+<div class="px-lg mb-xl flex flex-col gap-2">
+<div class="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center mb-2 overflow-hidden border border-outline-variant">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">account_balance</span>
+</div>
+<h1 class="font-headline-sm text-headline-sm font-bold text-primary">ASG Senate</h1>
+<p class="font-body-md text-body-md text-secondary">Governance Portal</p>
+</div>
+<!-- CTA -->
+<div class="px-lg mb-xl">
+<button class="w-full bg-primary-container text-on-primary rounded flex items-center justify-center gap-2 py-sm px-md font-label-md text-label-md hover:bg-primary transition-colors duration-200">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                Propose Legislation
+            </button>
+</div>
+<!-- Navigation Links -->
+<div class="flex flex-col flex-1">
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<!-- Active Tab: Legislation -->
+<a class="flex items-center gap-3 px-4 py-3 border-l-4 border-primary text-primary font-bold bg-surface-container-high opacity-90 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">gavel</span>
+                Legislation
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">groups</span>
+                Committees
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">event</span>
+                Meetings
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">how_to_vote</span>
+                Live Voting
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">history</span>
+                Vote Records
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+                Members
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">fact_check</span>
+                Admin Review
+            </a>
+</div>
+<!-- Settings (Bottom) -->
+<div class="mt-auto pt-4">
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+                Settings
+            </a>
+</div>
+</nav>
+<!-- Main Content Area -->
+<div class="flex-1 ml-64 flex flex-col min-h-screen">
+<!-- TopAppBar -->
+<header class="w-full h-16 border-b border-outline-variant/50 flex justify-between items-center px-lg sticky top-0 z-40 bg-surface-bright/95 backdrop-blur shadow-sm">
+<div class="flex items-center">
+<span class="font-headline-md text-headline-md font-extrabold text-primary">Senate Governance Portal</span>
+</div>
+<div class="flex items-center gap-6">
+<!-- Search on left per JSON, but contextually typically next to actions in header -->
+<div class="relative hidden lg:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[20px]">search</span>
+<input class="pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant rounded-full font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary w-64 transition-all" placeholder="Search portal..." type="text"/>
+</div>
+<div class="flex items-center gap-4 border-l border-outline-variant/50 pl-6">
+<button class="text-secondary hover:text-primary cursor-pointer transition-all hover:scale-95 duration-100 flex items-center justify-center">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-secondary hover:text-primary cursor-pointer transition-all hover:scale-95 duration-100 flex items-center justify-center">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+<button class="text-secondary font-medium font-body-md text-body-md hover:text-primary cursor-pointer transition-all">
+                        Support
+                    </button>
+<button class="ml-2 w-8 h-8 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center font-label-md font-bold overflow-hidden border border-outline-variant cursor-pointer hover:ring-2 hover:ring-primary ring-offset-2 ring-offset-surface-bright transition-all">
+<span class="material-symbols-outlined text-[18px]">person</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Page Content -->
+<main class="flex-1 p-lg flex flex-col gap-lg max-w-container-max mx-auto w-full">
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<h2 class="font-display-lg text-display-lg text-on-surface mb-2">Legislation Tracker</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">Monitor the progression of all bills, resolutions, and acts moving through the Senate. Use filters to narrow down by committee or status.</p>
+</div>
+<button class="shrink-0 bg-primary-container text-on-primary rounded font-label-md text-label-md px-lg py-sm flex items-center gap-2 hover:opacity-90 transition-opacity shadow-[0px_4px_12px_rgba(0,0,0,0.05)] h-10">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                    Submit New Bill
+                </button>
+</div>
+<!-- Data Grid Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg shadow-[0px_4px_12px_rgba(0,0,0,0.05)] flex flex-col overflow-hidden">
+<!-- Controls / Filters Bar -->
+<div class="p-md border-b border-outline-variant/50 bg-surface-bright flex flex-wrap gap-4 items-center justify-between">
+<!-- Search within table -->
+<div class="relative w-full md:w-80">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[20px]">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-lowest border border-outline-variant rounded font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary shadow-sm transition-all placeholder:text-secondary-fixed-dim" placeholder="Search by Bill ID, Title, or Sponsor..." type="text"/>
+</div>
+<!-- Dropdown Filters -->
+<div class="flex flex-wrap gap-3 w-full md:w-auto">
+<!-- Status Filter -->
+<div class="relative group">
+<button class="flex items-center gap-2 px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded font-body-md text-body-md text-on-surface-variant hover:border-primary transition-colors shadow-sm">
+                                Status
+                                <span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
+</button>
+</div>
+<!-- Committee Filter -->
+<div class="relative group">
+<button class="flex items-center gap-2 px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded font-body-md text-body-md text-on-surface-variant hover:border-primary transition-colors shadow-sm">
+                                Committee
+                                <span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
+</button>
+</div>
+<!-- Sponsor Filter -->
+<div class="relative group hidden lg:flex">
+<button class="flex items-center gap-2 px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded font-body-md text-body-md text-on-surface-variant hover:border-primary transition-colors shadow-sm">
+                                Sponsor
+                                <span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
+</button>
+</div>
+<!-- Bill Type Filter -->
+<div class="relative group hidden lg:flex">
+<button class="flex items-center gap-2 px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded font-body-md text-body-md text-on-surface-variant hover:border-primary transition-colors shadow-sm">
+                                Bill Type
+                                <span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
+</button>
+</div>
+<!-- Filter Actions -->
+<button class="flex items-center justify-center p-2 text-secondary hover:text-primary transition-colors border border-transparent hover:bg-surface-container-low rounded">
+<span class="material-symbols-outlined text-[20px]">filter_list_off</span>
+</button>
+</div>
+</div>
+<!-- Table Container -->
+<div class="overflow-x-auto custom-scrollbar w-full">
+<table class="w-full text-left border-collapse whitespace-nowrap">
+<thead class="bg-surface-container-low border-b border-outline-variant font-label-md text-label-md text-secondary uppercase tracking-wider">
+<tr>
+<th class="px-md py-3 font-semibold w-24">Bill ID</th>
+<th class="px-md py-3 font-semibold min-w-[280px]">Title</th>
+<th class="px-md py-3 font-semibold min-w-[160px]">Sponsor</th>
+<th class="px-md py-3 font-semibold min-w-[180px]">Committee</th>
+<th class="px-md py-3 font-semibold w-40">Status</th>
+<th class="px-md py-3 font-semibold min-w-[160px]">Current Stage</th>
+<th class="px-md py-3 font-semibold min-w-[160px]">Next Action</th>
+<th class="px-md py-3 font-semibold w-32 text-right">Last Updated</th>
+<th class="px-md py-3 w-12"></th> <!-- Action Menu Column -->
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/50 bg-surface-container-lowest text-on-surface font-body-md text-body-md">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-bright transition-colors group cursor-pointer">
+<td class="px-md py-4 font-mono text-xs font-semibold text-primary">S.Res-104</td>
+<td class="px-md py-4">
+<div class="font-semibold text-on-surface truncate max-w-[300px]" title="Resolution to Expand Campus Dining Options">Resolution to Expand Campus Dining Options</div>
+</td>
+<td class="px-md py-4 text-on-surface-variant">Sen. Martinez, E.</td>
+<td class="px-md py-4 text-on-surface-variant">Student Life</td>
+<td class="px-md py-4">
+<!-- Status Chip: Submitted -->
+<span class="inline-flex items-center px-[12px] py-[4px] rounded-full bg-secondary/10 text-secondary font-label-md text-[11px] uppercase tracking-wider font-bold">
+                                        Submitted
+                                    </span>
+</td>
+<td class="px-md py-4 text-on-surface-variant">Initial Review</td>
+<td class="px-md py-4 text-on-surface-variant">Committee Assignment</td>
+<td class="px-md py-4 text-right text-secondary text-sm">Oct 24, 2023</td>
+<td class="px-md py-4 text-right">
+<button class="text-outline hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-bright transition-colors group cursor-pointer">
+<td class="px-md py-4 font-mono text-xs font-semibold text-primary">S.Bill-210</td>
+<td class="px-md py-4">
+<div class="font-semibold text-on-surface truncate max-w-[300px]" title="The Academic Transparency Act of 2023">The Academic Transparency Act of 2023</div>
+</td>
+<td class="px-md py-4 text-on-surface-variant">Sen. Chen, W.</td>
+<td class="px-md py-4 text-on-surface-variant">Academic Affairs</td>
+<td class="px-md py-4">
+<!-- Status Chip: Accepted -->
+<span class="inline-flex items-center px-[12px] py-[4px] rounded-full bg-primary/10 text-primary font-label-md text-[11px] uppercase tracking-wider font-bold">
+                                        Accepted
+                                    </span>
+</td>
+<td class="px-md py-4 text-on-surface-variant">First Reading</td>
+<td class="px-md py-4 text-on-surface-variant">Floor Debate</td>
+<td class="px-md py-4 text-right text-secondary text-sm">Oct 22, 2023</td>
+<td class="px-md py-4 text-right">
+<button class="text-outline hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-bright transition-colors group cursor-pointer">
+<td class="px-md py-4 font-mono text-xs font-semibold text-primary">S.Act-055</td>
+<td class="px-md py-4">
+<div class="font-semibold text-on-surface truncate max-w-[300px]" title="Allocations Revision for Club Sports">Allocations Revision for Club Sports</div>
+</td>
+<td class="px-md py-4 text-on-surface-variant">Sen. Johnson, K.</td>
+<td class="px-md py-4 text-on-surface-variant">Finance</td>
+<td class="px-md py-4">
+<!-- Status Chip: Passed -->
+<span class="inline-flex items-center px-[12px] py-[4px] rounded-full bg-tertiary-container/20 text-tertiary font-label-md text-[11px] uppercase tracking-wider font-bold">
+                                        Passed
+                                    </span>
+</td>
+<td class="px-md py-4 text-on-surface-variant">Final Vote Completed</td>
+<td class="px-md py-4 text-on-surface-variant">Awaiting Pres. Signature</td>
+<td class="px-md py-4 text-right text-secondary text-sm">Oct 20, 2023</td>
+<td class="px-md py-4 text-right">
+<button class="text-outline hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-bright transition-colors group cursor-pointer">
+<td class="px-md py-4 font-mono text-xs font-semibold text-primary">S.Res-103</td>
+<td class="px-md py-4">
+<div class="font-semibold text-on-surface truncate max-w-[300px]" title="Commendation of Faculty Achievements">Commendation of Faculty Achievements</div>
+</td>
+<td class="px-md py-4 text-on-surface-variant">Sen. Roberts, P.</td>
+<td class="px-md py-4 text-on-surface-variant">Rules &amp; Admin</td>
+<td class="px-md py-4">
+<!-- Status Chip: Passed -->
+<span class="inline-flex items-center px-[12px] py-[4px] rounded-full bg-tertiary-container/20 text-tertiary font-label-md text-[11px] uppercase tracking-wider font-bold">
+                                        Passed
+                                    </span>
+</td>
+<td class="px-md py-4 text-on-surface-variant">Archived</td>
+<td class="px-md py-4 text-on-surface-variant">None</td>
+<td class="px-md py-4 text-right text-secondary text-sm">Oct 15, 2023</td>
+<td class="px-md py-4 text-right">
+<button class="text-outline hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-bright transition-colors group cursor-pointer">
+<td class="px-md py-4 font-mono text-xs font-semibold text-primary">S.Bill-211</td>
+<td class="px-md py-4">
+<div class="font-semibold text-on-surface truncate max-w-[300px]" title="Sustainability Infrastructure Funding">Sustainability Infrastructure Funding</div>
+</td>
+<td class="px-md py-4 text-on-surface-variant">Sen. Al-Fayed, O.</td>
+<td class="px-md py-4 text-on-surface-variant">Finance</td>
+<td class="px-md py-4">
+<!-- Status Chip: In Committee -->
+<span class="inline-flex items-center px-[12px] py-[4px] rounded-full bg-secondary-container/50 text-on-secondary-fixed-variant font-label-md text-[11px] uppercase tracking-wider font-bold">
+                                        In Committee
+                                    </span>
+</td>
+<td class="px-md py-4 text-on-surface-variant">Committee Review</td>
+<td class="px-md py-4 text-on-surface-variant">Committee Vote</td>
+<td class="px-md py-4 text-right text-secondary text-sm">Oct 12, 2023</td>
+<td class="px-md py-4 text-right">
+<button class="text-outline hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="p-md border-t border-outline-variant/50 bg-surface-bright flex items-center justify-between text-sm text-secondary">
+<div>Showing 1 to 5 of 42 entries</div>
+<div class="flex items-center gap-2">
+<button class="p-1 border border-outline-variant rounded hover:bg-surface-container-low disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center border border-primary bg-primary-container/10 text-primary font-bold rounded">1</button>
+<button class="w-8 h-8 flex items-center justify-center border border-outline-variant hover:bg-surface-container-low rounded">2</button>
+<button class="w-8 h-8 flex items-center justify-center border border-outline-variant hover:bg-surface-container-low rounded">3</button>
+<span class="px-2">...</span>
+<button class="w-8 h-8 flex items-center justify-center border border-outline-variant hover:bg-surface-container-low rounded">9</button>
+<button class="p-1 border border-outline-variant rounded hover:bg-surface-container-low">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

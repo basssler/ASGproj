@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Submit Legislation - Senate Governance Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-container-high": "#e8e8e8",
+                        "inverse-on-surface": "#f1f1f1",
+                        "on-tertiary-fixed": "#001c38",
+                        "on-tertiary-fixed-variant": "#004882",
+                        "surface-container-highest": "#e2e2e2",
+                        "surface-bright": "#f9f9f9",
+                        "tertiary-fixed-dim": "#a3c9ff",
+                        "on-tertiary-container": "#a3c9ff",
+                        "surface-tint": "#ad2e40",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#e4e2e1",
+                        "inverse-primary": "#ffb3b5",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed": "#d3e4ff",
+                        "on-primary-container": "#ffb3b5",
+                        "primary-fixed": "#ffdada",
+                        "on-secondary-fixed-variant": "#474747",
+                        "primary": "#7c0320",
+                        "outline-variant": "#dfbfbf",
+                        "on-surface": "#1a1c1c",
+                        "on-primary-fixed": "#40000c",
+                        "primary-fixed-dim": "#ffb3b5",
+                        "on-error-container": "#93000a",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-low": "#f3f3f3",
+                        "on-error": "#ffffff",
+                        "on-surface-variant": "#584142",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-container": "#155491",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed-variant": "#8c142a",
+                        "secondary-fixed-dim": "#c8c6c6",
+                        "secondary": "#5f5e5e",
+                        "surface": "#f9f9f9",
+                        "secondary-fixed": "#e4e2e1",
+                        "background": "#f9f9f9",
+                        "surface-container": "#eeeeee",
+                        "primary-container": "#9d2235",
+                        "outline": "#8b7071",
+                        "on-secondary-container": "#656464",
+                        "surface-dim": "#dadada",
+                        "inverse-surface": "#2f3131",
+                        "error": "#ba1a1a",
+                        "on-background": "#1a1c1c",
+                        "surface-variant": "#e2e2e2",
+                        "tertiary": "#003d6f"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "base": "8px",
+                        "lg": "24px",
+                        "sm": "8px",
+                        "container-max": "1280px",
+                        "md": "16px",
+                        "xs": "4px",
+                        "xl": "32px",
+                        "gutter": "24px"
+                    },
+                    fontFamily: {
+                        "display-lg": ["Public Sans"],
+                        "headline-sm": ["Public Sans"],
+                        "title-lg": ["Public Sans"],
+                        "label-md": ["Public Sans"],
+                        "headline-lg-mobile": ["Public Sans"],
+                        "headline-md": ["Public Sans"],
+                        "body-lg": ["Public Sans"],
+                        "body-md": ["Public Sans"],
+                        "headline-lg": ["Public Sans"]
+                    },
+                    fontSize: {
+                        "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "headline-sm": ["20px", { lineHeight: "28px", fontWeight: "600" }],
+                        "title-lg": ["18px", { lineHeight: "24px", fontWeight: "600" }],
+                        "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600" }],
+                        "headline-lg-mobile": ["28px", { lineHeight: "36px", fontWeight: "600" }],
+                        "headline-md": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+                        "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                        "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+                        "headline-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.01em", fontWeight: "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Custom scrollbar for institutional feel */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #dfbfbf; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b7071; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md h-screen flex overflow-hidden antialiased">
+<!-- Shared Component: SideNavBar -->
+<nav class="bg-surface dark:bg-surface-dim w-64 h-full border-r border-outline-variant fixed left-0 top-0 flex flex-col py-6 overflow-y-auto z-50">
+<div class="px-lg mb-xl">
+<h1 class="font-headline-sm text-headline-sm font-bold text-primary dark:text-primary-fixed-dim">ASG Senate</h1>
+<p class="font-body-md text-body-md text-secondary mt-xs">Governance Portal</p>
+</div>
+<div class="px-4 mb-lg">
+<button class="w-full bg-primary-container text-on-primary rounded-lg py-2 px-4 font-label-md text-label-md hover:bg-primary-container/90 transition-colors duration-200 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add</span>
+                Propose Legislation
+            </button>
+</div>
+<ul class="flex-1 flex flex-col gap-1 w-full font-body-md text-body-md">
+<li>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                    Dashboard
+                </a>
+</li>
+<li>
+<!-- Active Navigation Target based on logical parent category -->
+<a class="flex items-center gap-3 px-4 py-3 border-l-4 border-primary text-primary font-bold bg-surface-container-high opacity-90 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="gavel" style="font-variation-settings: 'FILL' 1;">gavel</span>
+                    Legislation
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+                    Committees
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="event">event</span>
+                    Meetings
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="how_to_vote">how_to_vote</span>
+                    Live Voting
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+                    Vote Records
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+                    Members
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="fact_check">fact_check</span>
+                    Admin Review
+                </a>
+</li>
+</ul>
+<div class="mt-auto pt-lg border-t border-outline-variant/50 w-full">
+<a class="flex items-center gap-3 px-4 py-3 text-secondary hover:text-primary hover:bg-surface-container-low transition-colors duration-200 font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+                Settings
+            </a>
+</div>
+</nav>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col h-screen overflow-hidden ml-64 bg-background">
+<!-- Shared Component: TopAppBar -->
+<header class="flex justify-between items-center px-lg sticky top-0 z-40 bg-surface-bright/95 backdrop-blur w-full h-16 border-b border-outline-variant shadow-sm">
+<div class="flex items-center gap-lg">
+<div class="font-headline-md text-headline-md font-extrabold text-primary dark:text-primary-fixed-dim">
+                    Senate Governance Portal
+                </div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden md:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary">search</span>
+<input class="pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant rounded-full text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary w-64 transition-all" placeholder="Search legislation..." type="text"/>
+</div>
+<button class="text-secondary hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container-low">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-secondary hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container-low mr-2">
+<span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
+</button>
+<div class="h-6 w-px bg-outline-variant mx-2"></div>
+<button class="text-secondary font-medium font-title-lg text-title-lg hover:text-primary transition-colors px-2">Support</button>
+<button class="flex items-center gap-2 text-primary font-bold border-b-2 border-primary pb-1 ml-4 hover:opacity-80 transition-opacity">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-md">
+                        US
+                    </div>
+<span class="font-title-lg text-title-lg">Profile</span>
+</button>
+</div>
+</header>
+<!-- Page Content Canvas -->
+<main class="flex-1 overflow-y-auto p-lg">
+<div class="max-w-container-max mx-auto h-full flex flex-col">
+<header class="mb-xl flex items-center justify-between">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Submit Legislation</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-sm">Draft and propose new bills, resolutions, or amendments for the Senate floor.</p>
+</div>
+<a class="text-primary font-label-md text-label-md hover:underline flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-sm">arrow_back</span>
+                        Back to Dashboard
+                    </a>
+</header>
+<!-- Form & Info Layout -->
+<div class="grid grid-cols-12 gap-gutter relative">
+<!-- Main Form Section -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-lg shadow-sm p-lg" id="submissionFormCard">
+<form class="space-y-lg" id="legislationForm">
+<!-- Row 1: Title -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-xs uppercase" for="billTitle">Bill Title <span class="text-error">*</span></label>
+<input class="w-full bg-surface border border-outline-variant rounded font-body-md text-body-md px-4 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" id="billTitle" placeholder="e.g., The Student Organization Funding Act of 2024" required="" type="text"/>
+</div>
+<!-- Row 2: Type & Committee -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-xs uppercase" for="billType">Bill Type <span class="text-error">*</span></label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface border border-outline-variant rounded font-body-md text-body-md px-4 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all pr-10" id="billType" required="">
+<option disabled="" selected="" value="">Select type</option>
+<option value="bill">Bill</option>
+<option value="resolution">Resolution</option>
+<option value="amendment">Amendment</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none">expand_more</span>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-xs uppercase" for="committee">Assigned Committee</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface border border-outline-variant rounded font-body-md text-body-md px-4 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all pr-10" id="committee">
+<option value="unassigned">Unassigned (Decided by Pro Tempore)</option>
+<option value="finance">Finance Committee</option>
+<option value="rules">Rules &amp; Ethics Committee</option>
+<option value="student_life">Student Life Committee</option>
+<option value="academic">Academic Affairs Committee</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Row 3: Sponsors -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-xs uppercase" for="sponsor">Primary Sponsor</label>
+<input class="w-full bg-surface-container-low border border-outline-variant/50 rounded font-body-md text-body-md px-4 py-2 text-secondary cursor-not-allowed" id="sponsor" readonly="" type="text" value="Sen. Jane Doe (Auto-filled)"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-xs uppercase" for="coSponsors">Co-Sponsors (Optional)</label>
+<input class="w-full bg-surface border border-outline-variant rounded font-body-md text-body-md px-4 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" id="coSponsors" placeholder="Search senators..." type="text"/>
+</div>
+</div>
+<hr class="border-t border-outline-variant/50 my-md"/>
+<!-- Row 4: Summary -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-xs uppercase" for="summary">Plain-English Summary <span class="text-error">*</span></label>
+<p class="font-body-md text-body-md text-secondary mb-2 text-sm">Provide a clear, brief explanation of what this legislation does and why it is needed. This will be publicly visible.</p>
+<textarea class="w-full bg-surface border border-outline-variant rounded font-body-md text-body-md px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-y" id="summary" required="" rows="4"></textarea>
+</div>
+<!-- Row 5: Document Upload (Glassmorphism inspired drag zone) -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-xs uppercase">Draft Document</label>
+<div class="relative overflow-hidden group border-2 border-dashed border-outline-variant rounded-lg bg-surface hover:bg-surface-container-low transition-all duration-300">
+<div class="p-xl flex flex-col items-center justify-center text-center cursor-pointer">
+<div class="w-16 h-16 rounded-full bg-secondary-container flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+<span class="material-symbols-outlined text-3xl text-primary">cloud_upload</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-1">Click to upload or drag and drop</h4>
+<p class="font-body-md text-body-md text-secondary">PDF, DOCX, or DOC (Max 10MB)</p>
+</div>
+<input accept=".pdf,.doc,.docx" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" type="file"/>
+</div>
+</div>
+<!-- Row 6: Internal Notes -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-xs uppercase" for="notes">Notes for Luis/Jackson (Optional)</label>
+<p class="font-body-md text-body-md text-secondary mb-2 text-sm">Private notes for the Chair of Senate and Pro Tempore reviewing this draft.</p>
+<textarea class="w-full bg-surface border border-outline-variant rounded font-body-md text-body-md px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-y" id="notes" rows="2"></textarea>
+</div>
+<!-- Form Actions -->
+<div class="pt-md flex justify-end gap-4">
+<button class="px-6 py-2 rounded-lg font-title-lg text-title-lg text-primary hover:bg-surface-container-low transition-colors duration-200" type="button">
+                                    Save Draft
+                                </button>
+<button class="px-6 py-2 rounded-lg font-title-lg text-title-lg bg-primary-container text-on-primary hover:bg-primary-container/90 transition-colors duration-200 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] flex items-center gap-2" type="submit">
+<span class="material-symbols-outlined text-sm">send</span>
+                                    Send to Luis &amp; Jackson
+                                </button>
+</div>
+</form>
+</div>
+<!-- Sidebar Context Area -->
+<div class="col-span-12 lg:col-span-4 flex flex-col gap-md">
+<!-- Info Box -->
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-lg relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+<span class="material-symbols-outlined" style="font-size: 80px;">policy</span>
+</div>
+<div class="flex items-start gap-3 relative z-10">
+<span class="material-symbols-outlined text-primary mt-1">info</span>
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface mb-2">Review Process</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                                        Submitted drafts are reviewed by the Chair of Senate and Pro Tempore before being accepted for First Reading. 
+                                        Ensure your draft follows the standardized formatting guidelines before submission to expedite the review process.
+                                    </p>
+</div>
+</div>
+</div>
+<!-- Secondary Resource Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md hover:border-primary/50 transition-colors cursor-pointer group flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-secondary-container flex items-center justify-center text-secondary group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined">description</span>
+</div>
+<div>
+<h4 class="font-title-lg text-title-lg text-on-surface text-sm">Drafting Templates</h4>
+<p class="font-body-md text-body-md text-secondary text-xs">Download official Word templates</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-secondary group-hover:text-primary transition-colors">open_in_new</span>
+</div>
+</div>
+<!-- Success State Overlay (Hidden by default, triggered by JS) -->
+<div class="absolute inset-0 bg-surface-container-lowest/95 backdrop-blur-sm z-20 hidden flex-col items-center justify-center rounded-lg border border-outline-variant p-xl text-center" id="successStateOverlay">
+<div class="w-20 h-20 rounded-full bg-surface-container-low flex items-center justify-center mb-6 scale-0 transition-transform duration-500 ease-out" id="successIcon">
+<span class="material-symbols-outlined text-5xl text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-3 opacity-0 translate-y-4 transition-all duration-500 delay-100" id="successTitle">Legislation Submitted</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md mx-auto mb-8 opacity-0 translate-y-4 transition-all duration-500 delay-200" id="successText">
+                            Your draft has been successfully sent to the Chair of Senate and Pro Tempore. You will receive an email notification when the initial review is complete.
+                        </p>
+<div class="flex gap-4 opacity-0 translate-y-4 transition-all duration-500 delay-300" id="successActions">
+<button class="px-6 py-2 border border-outline-variant text-on-surface rounded-lg font-title-lg text-title-lg hover:bg-surface-container-low transition-colors duration-200" onclick="resetForm()">
+                                Submit Another
+                            </button>
+<button class="px-6 py-2 bg-primary-container text-on-primary rounded-lg font-title-lg text-title-lg hover:bg-primary-container/90 transition-colors duration-200 shadow-sm">
+                                View My Submissions
+                            </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script>
+        // Simple script to handle the mock submission and confirmation state
+        const form = document.getElementById('legislationForm');
+        const successOverlay = document.getElementById('successStateOverlay');
+        const sIcon = document.getElementById('successIcon');
+        const sTitle = document.getElementById('successTitle');
+        const sText = document.getElementById('successText');
+        const sActions = document.getElementById('successActions');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // Prevent actual submission
+            
+            // Show overlay
+            successOverlay.classList.remove('hidden');
+            successOverlay.classList.add('flex');
+            
+            // Trigger animations
+            setTimeout(() => {
+                sIcon.classList.remove('scale-0');
+                sIcon.classList.add('scale-100');
+                
+                [sTitle, sText, sActions].forEach(el => {
+                    el.classList.remove('opacity-0', 'translate-y-4');
+                    el.classList.add('opacity-100', 'translate-y-0');
+                });
+            }, 50);
+        });
+
+        function resetForm() {
+            // Reset animations
+            sIcon.classList.remove('scale-100');
+            sIcon.classList.add('scale-0');
+            
+            [sTitle, sText, sActions].forEach(el => {
+                el.classList.remove('opacity-100', 'translate-y-0');
+                el.classList.add('opacity-0', 'translate-y-4');
+            });
+
+            // Hide overlay and reset form after animation
+            setTimeout(() => {
+                successOverlay.classList.add('hidden');
+                successOverlay.classList.remove('flex');
+                form.reset();
+            }, 300);
+        }
+    </script>
+</body></html>

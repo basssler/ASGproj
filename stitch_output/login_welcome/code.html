@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ASG Senate Legislative Portal - Login</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Public Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-high": "#e8e8e8",
+                      "inverse-on-surface": "#f1f1f1",
+                      "on-tertiary-fixed": "#001c38",
+                      "on-tertiary-fixed-variant": "#004882",
+                      "surface-container-highest": "#e2e2e2",
+                      "surface-bright": "#f9f9f9",
+                      "tertiary-fixed-dim": "#a3c9ff",
+                      "on-tertiary-container": "#a3c9ff",
+                      "surface-tint": "#ad2e40",
+                      "on-secondary": "#ffffff",
+                      "secondary-container": "#e4e2e1",
+                      "inverse-primary": "#ffb3b5",
+                      "on-primary": "#ffffff",
+                      "tertiary-fixed": "#d3e4ff",
+                      "on-primary-container": "#ffb3b5",
+                      "primary-fixed": "#ffdada",
+                      "on-secondary-fixed-variant": "#474747",
+                      "primary": "#7c0320",
+                      "outline-variant": "#dfbfbf",
+                      "on-surface": "#1a1c1c",
+                      "on-primary-fixed": "#40000c",
+                      "primary-fixed-dim": "#ffb3b5",
+                      "on-error-container": "#93000a",
+                      "on-tertiary": "#ffffff",
+                      "surface-container-low": "#f3f3f3",
+                      "on-error": "#ffffff",
+                      "on-surface-variant": "#584142",
+                      "on-secondary-fixed": "#1b1c1c",
+                      "surface-container-lowest": "#ffffff",
+                      "tertiary-container": "#155491",
+                      "error-container": "#ffdad6",
+                      "on-primary-fixed-variant": "#8c142a",
+                      "secondary-fixed-dim": "#c8c6c6",
+                      "secondary": "#5f5e5e",
+                      "surface": "#f9f9f9",
+                      "secondary-fixed": "#e4e2e1",
+                      "background": "#f9f9f9",
+                      "surface-container": "#eeeeee",
+                      "primary-container": "#9d2235",
+                      "outline": "#8b7071",
+                      "on-secondary-container": "#656464",
+                      "surface-dim": "#dadada",
+                      "inverse-surface": "#2f3131",
+                      "error": "#ba1a1a",
+                      "on-background": "#1a1c1c",
+                      "surface-variant": "#e2e2e2",
+                      "tertiary": "#003d6f"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "base": "8px",
+                      "lg": "24px",
+                      "sm": "8px",
+                      "container-max": "1280px",
+                      "md": "16px",
+                      "xs": "4px",
+                      "xl": "32px",
+                      "gutter": "24px"
+              },
+              "fontFamily": {
+                      "display-lg": [
+                              "Public Sans"
+                      ],
+                      "headline-sm": [
+                              "Public Sans"
+                      ],
+                      "title-lg": [
+                              "Public Sans"
+                      ],
+                      "label-md": [
+                              "Public Sans"
+                      ],
+                      "headline-lg-mobile": [
+                              "Public Sans"
+                      ],
+                      "headline-md": [
+                              "Public Sans"
+                      ],
+                      "body-lg": [
+                              "Public Sans"
+                      ],
+                      "body-md": [
+                              "Public Sans"
+                      ],
+                      "headline-lg": [
+                              "Public Sans"
+                      ]
+              },
+              "fontSize": {
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "56px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-sm": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "title-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-md": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "28px",
+                              {
+                                      "lineHeight": "36px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+          .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+          }
+      </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased h-screen w-full flex flex-col md:flex-row overflow-hidden">
+<!-- Left Panel: Institutional Imagery (Hidden on mobile) -->
+<div class="hidden md:flex flex-1 relative bg-surface-variant overflow-hidden items-center justify-center">
+<!-- Background Image -->
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A grand, architectural shot of a classical university building with stone pillars and a prominent dome. The scene is bathed in bright, early morning sunlight, casting long, sharp shadows that emphasize the structure's permanence and authority. The overall aesthetic is professional, academic, and rooted in a light-mode color palette with neutral stone grays, crisp white skies, and subtle accents of deep maroon reflecting institutional heritage." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA9ipPn3tAUcSbabySpVKJtIR-qBGB1mowQKpw9jo-zFvcOnp6ViNvmqXWxUUOtEKJoi5Kxu03Ak1oFqqOOfiOdWD_jmhQN33_SXKzqA9HV9b4vwCYdIR-YxUz4sZLDqEarhbFYbbA4AAWGnJf57pupHCTgCzHlc64ek_76J9mIuG0DFkemdEV7NuISqfSl8yifKlnVXqanGHmSIzghU6d9VJpTBCEzL2nuvN3LuOMWtR-IMSQLOcHKEFK-HvUeeigI5xNV9RzHDAI_');"></div>
+<!-- Overlays for text contrast and branding -->
+<div class="absolute inset-0 bg-primary/80 mix-blend-multiply"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/80 via-transparent to-transparent"></div>
+<!-- Hero Content -->
+<div class="relative z-10 p-xl max-w-[600px] text-on-primary self-end mb-xl">
+<h2 class="font-display-lg text-display-lg mb-md text-on-primary">Governance Through Transparency.</h2>
+<p class="font-title-lg text-title-lg text-primary-fixed">The official legislative portal for the Associated Student Government Senate. Facilitating democratic processes with modern utility.</p>
+</div>
+</div>
+<!-- Right Panel: Login Interface -->
+<div class="flex-1 flex items-center justify-center p-md md:p-xl bg-surface">
+<div class="max-w-[420px] w-full flex flex-col items-center">
+<!-- Icon/Logo -->
+<div class="w-20 h-20 rounded-full bg-surface-container-highest flex items-center justify-center mb-lg shadow-sm border border-outline-variant">
+<span class="material-symbols-outlined text-[40px] text-primary" style="font-variation-settings: 'FILL' 1;">gavel</span>
+</div>
+<!-- Headers -->
+<h1 class="font-headline-lg text-headline-lg md:font-display-lg md:text-display-lg text-on-surface text-center mb-sm tracking-tight">ASG Senate Legislative Portal</h1>
+<p class="font-body-lg text-body-lg text-secondary text-center mb-xl">Track legislation. Confirm committees. Vote in real time.</p>
+<!-- Divider -->
+<div class="w-full h-[1px] bg-outline-variant/50 mb-xl"></div>
+<!-- Login Action -->
+<button class="w-full flex items-center justify-center gap-md bg-primary-container text-on-primary rounded-lg py-4 px-6 hover:bg-primary transition-colors duration-200 font-label-md text-label-md shadow-[0px_4px_12px_rgba(0,0,0,0.05)] active:scale-95 group">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform" style="font-variation-settings: 'FILL' 1;">mail</span>
+                Continue with UARK Email
+            </button>
+<!-- Security Footer -->
+<div class="mt-lg flex items-center justify-center gap-xs text-secondary bg-surface-container-low px-4 py-2 rounded-full border border-outline-variant/50">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<p class="font-body-md text-body-md text-center">Secure access for ASG Senate members.</p>
+</div>
+</div>
+</div>
+</body></html>
