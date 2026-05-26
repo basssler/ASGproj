@@ -12,7 +12,7 @@ export function renderLegislationTracker({ user, selectedBillId }) {
           <p class="eyebrow">Legislation Tracker</p>
           <h2 class="card-title">Draft And Review Status</h2>
           <p class="card-copy">
-            Milestone 2 tracks private draft review status. Public viewers only see public-safe accepted metadata.
+            Milestone 3 tracks private draft review, committee reports, and First Reading status.
           </p>
         </div>
       </div>
@@ -58,6 +58,7 @@ function renderBillRow(bill, selectedBillId) {
 
 export function statusChipClass(status) {
   if (status === "Accepted for First Reading") return "chip-success";
+  if (status === "First Reading Completed") return "chip-success";
   if (status === "Rejected for Revision") return "chip-danger";
   if (status === "Under Chair/Pro Tempore Review") return "chip-info";
   return "chip-warning";

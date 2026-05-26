@@ -1,4 +1,5 @@
 import { renderCommitteeDirectory } from "./committees/committee-directory.js";
+import { renderCommitteeReportPage } from "./committees/committee-report-page.js";
 import { renderAppLayout } from "./layout/app-layout.js";
 import { renderBillDetail } from "./legislation/bill-detail.js";
 import { renderBillSubmission } from "./legislation/bill-submission.js";
@@ -9,9 +10,13 @@ import { renderReviewQueue } from "./review/review-queue.js";
 import { users, findUserById } from "../lib/mock/users.js";
 import { findSenatorByUserId } from "../lib/mock/senators.js";
 import { findMembershipBySenatorId } from "../lib/mock/committee-memberships.js";
+import { findBillById } from "../lib/mock/bills.js";
 import { canSeeAdminControls, isPublicViewer } from "../lib/permissions.js";
 import {
   acceptBillForFirstReading,
+  attachCommitteeReportToBill,
+  completeFirstReading,
+  createCommitteeReport,
   createBillDraft,
   rejectBillForRevision,
   resubmitBillRevision,
@@ -23,6 +28,7 @@ export function renderApp(root, context) {
   const membership = senatorProfile
     ? findMembershipBySenatorId(senatorProfile.id)
     : null;
+  const selectedBill = findBillById(context.selectedBillId);
 
   root.innerHTML = renderAppLayout({
     users,
@@ -30,17 +36,17 @@ export function renderApp(root, context) {
     body: `
       <section class="hero" aria-labelledby="page-title">
         <div>
-          <p class="eyebrow">Milestone 2</p>
-          <h1 id="page-title" class="page-title">Bill Draft Submission And Luis/Jackson Review</h1>
+          <p class="eyebrow">Milestone 3</p>
+          <h1 id="page-title" class="page-title">Committee Reports And First Reading</h1>
           <p class="page-copy">
-            This mock portal now routes active senator draft submissions to Luis, Chair of Senate,
-            and Jackson, Pro Tempore for accept-or-reject review before First Reading.
+            This mock portal now attaches committee reports to accepted bills and completes
+            First Reading only after the report requirement is satisfied.
           </p>
         </div>
         <span class="role-badge">${currentUser.role}</span>
       </section>
 
-      <section class="layout-grid" aria-label="Milestone 2 workspace">
+      <section class="layout-grid" aria-label="Milestone 3 workspace">
         <div class="stack">
           ${renderBillSubmission({
             user: currentUser,
@@ -77,6 +83,10 @@ export function renderApp(root, context) {
           ${renderLegislationTracker({
             user: currentUser,
             selectedBillId: context.selectedBillId,
+          })}
+          ${renderCommitteeReportPage({
+            user: currentUser,
+            bill: selectedBill,
           })}
           ${
             isPublicViewer(currentUser)
@@ -180,6 +190,54 @@ export function renderApp(root, context) {
       return;
     }
     context.onBillSelected(result.bill.id);
+  });
+
+  root.querySelector("[data-form='committee-report']")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const result = createCommitteeReport({
+      user: currentUser,
+      billId: form.dataset.billId,
+      reportTitle: formData.get("reportTitle"),
+      recommendation: formData.get("recommendation"),
+      reportText: formData.get("reportText"),
+      amendmentsSummary: formData.get("amendmentsSummary"),
+    });
+    if (!result.ok) {
+      setMessage(root, "committee-report", result.error, "error");
+      return;
+    }
+    context.onBillSelected(result.report.billId);
+  });
+
+  root.querySelectorAll("[data-action='attach-report']").forEach((button) => {
+    button.addEventListener("click", () => {
+      const result = attachCommitteeReportToBill({
+        user: currentUser,
+        billId: button.dataset.billId,
+        reportId: button.dataset.reportId,
+      });
+      if (!result.ok) {
+        setMessage(root, "report-action", result.error, "error");
+        return;
+      }
+      context.onBillSelected(result.bill.id);
+    });
+  });
+
+  root.querySelectorAll("[data-action='complete-first-reading']").forEach((button) => {
+    button.addEventListener("click", () => {
+      const result = completeFirstReading({
+        user: currentUser,
+        billId: button.dataset.billId,
+      });
+      if (!result.ok) {
+        setMessage(root, "first-reading", result.error, "error");
+        return;
+      }
+      context.onBillSelected(result.bill.id);
+    });
   });
 }
 

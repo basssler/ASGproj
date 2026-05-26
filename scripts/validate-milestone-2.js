@@ -27,6 +27,8 @@ const REQUIRED_STATUSES = [
   "Accepted for First Reading",
 ];
 
+const ALLOWED_CURRENT_STATUSES = [...REQUIRED_STATUSES, "First Reading Completed"];
+
 const OLD_STATUS_LABELS = [
   "Submitted for Review",
   "Returned for Revision",
@@ -228,10 +230,10 @@ for (const oldStatus of OLD_STATUS_LABELS) {
 }
 
 for (const bill of bills) {
-  assert(REQUIRED_STATUSES.includes(bill.status), `Bill has invalid Milestone 2 status: ${bill.status}`);
+  assert(ALLOWED_CURRENT_STATUSES.includes(bill.status), `Bill has invalid current status: ${bill.status}`);
 }
 for (const event of billStatusEvents) {
-  assert(REQUIRED_STATUSES.includes(event.toStatus), `Status event has invalid toStatus: ${event.toStatus}`);
+  assert(ALLOWED_CURRENT_STATUSES.includes(event.toStatus), `Status event has invalid toStatus: ${event.toStatus}`);
 }
 for (const revision of billRevisions) {
   assert(revision.billId, `Revision ${revision.id} must belong to a bill.`);

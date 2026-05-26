@@ -3,11 +3,14 @@ import { findRevisionById, findRevisionsByBillId } from "../../lib/mock/bill-rev
 import { findBillById } from "../../lib/mock/bills.js";
 import { findCommitteeById } from "../../lib/mock/committees.js";
 import { findSenatorById } from "../../lib/mock/senators.js";
+import { renderReportSummary } from "../committees/committee-report-page.js";
 import {
+  canCurrentUserCompleteFirstReading,
   canCurrentUserResubmitBill,
   canCurrentUserReviewBill,
   canCurrentUserViewRejectedNotes,
   getBillTimeline,
+  getCommitteeReportForBill,
 } from "../../lib/workflow.js";
 import { formatDate, statusChipClass } from "./legislation-tracker.js";
 
@@ -38,6 +41,7 @@ export function renderBillDetail({ user, selectedBillId }) {
   const revisions = findRevisionsByBillId(bill.id);
   const timeline = getBillTimeline(bill.id);
   const auditLogs = findAuditLogsByEntity("Bill", bill.id);
+  const committeeReport = getCommitteeReportForBill(bill.id);
   const canViewRejectedNotes = canCurrentUserViewRejectedNotes(user, bill);
   const rejectionEvents = timeline.filter((event) => event.toStatus === "Rejected for Revision");
 
@@ -47,7 +51,7 @@ export function renderBillDetail({ user, selectedBillId }) {
         <div>
           <p class="eyebrow">Bill Detail</p>
           <h2 class="card-title">${bill.title}</h2>
-          <p class="card-copy">${bill.billNumber} · ${bill.billType}</p>
+          <p class="card-copy">${bill.billNumber} - ${bill.billType}</p>
         </div>
         <span class="chip ${statusChipClass(bill.status)}">${bill.status}</span>
       </div>
@@ -92,6 +96,31 @@ export function renderBillDetail({ user, selectedBillId }) {
           ? renderResubmissionForm(bill)
           : ""
       }
+
+      <hr class="divider" />
+
+      <section data-testid="bill-detail-report-section">
+        <h3 class="section-title">Committee Report</h3>
+        ${
+          committeeReport
+            ? renderReportSummary(committeeReport)
+            : `<div class="empty-state">No committee report has been attached yet.</div>`
+        }
+        ${
+          bill.status === "Accepted for First Reading" && canCurrentUserCompleteFirstReading(user, bill)
+            ? `<div class="admin-panel" style="margin-top: 14px;" data-testid="bill-detail-first-reading-controls">
+                <h3 class="section-title">First Reading Completion</h3>
+                <p class="card-copy">First Reading cannot be completed unless a committee report exists.</p>
+                <div class="form-actions">
+                  <button class="primary-button" type="button" data-action="complete-first-reading" data-bill-id="${bill.id}" ${committeeReport ? "" : "disabled"}>
+                    Complete First Reading
+                  </button>
+                  <p class="form-message" data-message="first-reading"></p>
+                </div>
+              </div>`
+            : ""
+        }
+      </section>
 
       <hr class="divider" />
 

@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/serve-static.js",
-    "validate": "npm run validate:milestone1 && npm run validate:milestone2",
+    "validate": "npm run validate:milestone1 && npm run validate:milestone2 && npm run validate:milestone3",
     "validate:milestone1": "node scripts/validate-milestone-1.js",
     "validate:milestone2": "node scripts/validate-milestone-2.js",
+    "validate:milestone3": "node scripts/validate-milestone-3.js",
     "test": "npm run validate"
   }
 }

@@ -49,7 +49,8 @@ export type BillMilestoneTwoStatus =
   | "Under Chair/Pro Tempore Review"
   | "Rejected for Revision"
   | "Resubmitted"
-  | "Accepted for First Reading";
+  | "Accepted for First Reading"
+  | "First Reading Completed";
 
 export interface Bill {
   id: string;
@@ -100,4 +101,22 @@ export interface AuditLog {
   reason: string;
   createdAt: string;
   metadata: Record<string, unknown>;
+}
+
+export type CommitteeReportStatus = "draft" | "submitted" | "attached" | "revised";
+
+export interface CommitteeReport {
+  id: string;
+  billId: string;
+  committeeId: string;
+  reportTitle: string;
+  recommendation: string;
+  reportText: string;
+  amendmentsSummary: string;
+  status: CommitteeReportStatus;
+  submittedByUserId: string;
+  submittedAt: string;
+  attachedToFirstReadingAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }

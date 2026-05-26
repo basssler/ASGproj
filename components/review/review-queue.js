@@ -45,7 +45,7 @@ function renderQueueItem({ user, bill }) {
       <div class="committee-topline">
         <div>
           <h3 class="committee-name">${bill.title}</h3>
-          <p class="committee-description">${bill.billNumber} · Revision ${revision?.revisionNumber || "?"}</p>
+          <p class="committee-description">${bill.billNumber} - Revision ${revision?.revisionNumber || "?"}</p>
         </div>
         <button type="button" class="link-button" data-action="select-bill" data-bill-id="${bill.id}">View detail</button>
       </div>

@@ -406,6 +406,14 @@ select {
   margin-top: 4px;
 }
 
+.report-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-top: 14px;
+  padding: 14px;
+}
+
 .timeline {
   border-left: 2px solid var(--outline-variant, #dfbfbf);
   display: grid;

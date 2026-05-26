@@ -1,4 +1,5 @@
 import { committees } from "../../lib/mock/committees.js";
+import { findCommitteeReportsByCommitteeId } from "../../lib/mock/committee-reports.js";
 import { findMembershipsByCommitteeId } from "../../lib/mock/committee-memberships.js";
 import { findSenatorById } from "../../lib/mock/senators.js";
 import {
@@ -27,7 +28,7 @@ export function renderCommitteeDirectory({ user }) {
           <p class="eyebrow">Committee Directory</p>
           <h2 class="card-title">Standing Committee Assignments</h2>
           <p class="card-copy">
-            Committees show chairs, members, active legislation placeholders, and committee report placeholders.
+            Committees show chairs, members, active legislation placeholders, and committee report counts.
           </p>
         </div>
       </div>
@@ -43,6 +44,7 @@ function renderCommitteeCard(committee, user) {
     ? findSenatorById(committee.chairSenatorProfileId)
     : null;
   const memberships = findMembershipsByCommitteeId(committee.id);
+  const reportCount = findCommitteeReportsByCommitteeId(committee.id).length;
   const members = memberships
     .map((membership) => {
       const senator = findSenatorById(membership.senatorProfileId);
@@ -79,7 +81,7 @@ function renderCommitteeCard(committee, user) {
           <span class="metric-label">Active legislation</span>
         </div>
         <div class="metric">
-          <span class="metric-value">${committee.committeeReportsCount}</span>
+          <span class="metric-value">${reportCount}</span>
           <span class="metric-label">Committee reports</span>
         </div>
       </div>

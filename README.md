@@ -5,11 +5,11 @@ The ASG Senate Legislative Portal is a governance operations application for the
 It is intended to track legislation, committees, bill review, first readings, committee reports, meeting agendas, live votes, public vote records, and senator membership. It is not just a voting app.
 
 ## Current Build Status
-Milestone 2 is implemented as a lightweight frontend/mock-data workflow.
+Milestone 3 is implemented as a lightweight frontend/mock-data workflow.
 
-The repo includes mock/current-user support, centralized roles and permissions, senator profiles, active/inactive status, committee assignments, committee confirmation onboarding, a committee directory, bill draft submission, Luis/Jackson review, rejection notes, resubmission, bill status events, and audit-log placeholders.
+The repo includes mock/current-user support, centralized roles and permissions, senator profiles, active/inactive status, committee assignments, committee confirmation onboarding, a committee directory, bill draft submission, Luis/Jackson review, rejection notes, resubmission, committee reports, First Reading completion, bill status events, and audit-log placeholders.
 
-No committee report editing, First Reading completion, agenda, voting, public vote record, backend integration, database, Supabase, or production auth functionality is included in Milestone 2.
+No meeting agenda, vote scheduling, live voting, public vote record, backend integration, database, Supabase, or production auth functionality is included in Milestone 3.
 
 ## Repo Structure
 ```txt
@@ -36,7 +36,7 @@ tests/
 ```
 
 ## Run The App
-The app is dependency-free for Milestone 2. Start the local static server:
+The app is dependency-free for Milestone 3. Start the local static server:
 
 ```bash
 npm start
@@ -71,14 +71,18 @@ or:
 npm run validate
 ```
 
-The validation checks Milestone 1 committee/permission regressions plus Milestone 2 draft submission, Luis/Jackson review, required status labels, rejection-note privacy, resubmission, status events, and audit placeholders.
+The validation checks Milestone 1 committee/permission regressions, Milestone 2 draft submission and review, and Milestone 3 committee reports and First Reading completion.
 
 To run a specific milestone validation:
 
 ```bash
 npm run validate:milestone1
 npm run validate:milestone2
+npm run validate:milestone3
 ```
+
+## Implementation Notes
+Committee report editing authority is unresolved in the product docs, so Milestone 3 keeps permissions conservative: committee chairs may submit reports only for the committee they chair, while Luis and Jackson can attach reports and complete First Reading. Admin completion remains placeholder-only unless later explicitly delegated.
 
 ## Source-Of-Truth Docs
 Read these before coding:
