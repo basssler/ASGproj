@@ -1,11 +1,21 @@
 import { renderCommitteeDirectory } from "./committees/committee-directory.js";
 import { renderAppLayout } from "./layout/app-layout.js";
+import { renderBillDetail } from "./legislation/bill-detail.js";
+import { renderBillSubmission } from "./legislation/bill-submission.js";
+import { renderLegislationTracker } from "./legislation/legislation-tracker.js";
 import { renderSenatorOnboarding } from "./onboarding/senator-onboarding.js";
 import { renderPermissionPanel } from "./permissions/permission-panel.js";
+import { renderReviewQueue } from "./review/review-queue.js";
 import { users, findUserById } from "../lib/mock/users.js";
 import { findSenatorByUserId } from "../lib/mock/senators.js";
 import { findMembershipBySenatorId } from "../lib/mock/committee-memberships.js";
 import { canSeeAdminControls, isPublicViewer } from "../lib/permissions.js";
+import {
+  acceptBillForFirstReading,
+  createBillDraft,
+  rejectBillForRevision,
+  resubmitBillRevision,
+} from "../lib/workflow.js";
 
 export function renderApp(root, context) {
   const currentUser = findUserById(context.currentUserId);
@@ -20,19 +30,27 @@ export function renderApp(root, context) {
     body: `
       <section class="hero" aria-labelledby="page-title">
         <div>
-          <p class="eyebrow">Milestone 1</p>
-          <h1 id="page-title" class="page-title">Auth, Roles, Senators, and Committees</h1>
+          <p class="eyebrow">Milestone 2</p>
+          <h1 id="page-title" class="page-title">Bill Draft Submission And Luis/Jackson Review</h1>
           <p class="page-copy">
-            This mock portal establishes the identity, role, senator profile, active status,
-            committee assignment, committee confirmation, directory, and permission foundation
-            for later legislative workflow milestones.
+            This mock portal now routes active senator draft submissions to Luis, Chair of Senate,
+            and Jackson, Pro Tempore for accept-or-reject review before First Reading.
           </p>
         </div>
         <span class="role-badge">${currentUser.role}</span>
       </section>
 
-      <section class="layout-grid" aria-label="Milestone 1 workspace">
+      <section class="layout-grid" aria-label="Milestone 2 workspace">
         <div class="stack">
+          ${renderBillSubmission({
+            user: currentUser,
+            senatorProfile,
+          })}
+          ${renderReviewQueue({ user: currentUser })}
+          ${renderBillDetail({
+            user: currentUser,
+            selectedBillId: context.selectedBillId,
+          })}
           ${renderSenatorOnboarding({
             user: currentUser,
             senatorProfile,
@@ -56,6 +74,10 @@ export function renderApp(root, context) {
           }
         </div>
         <div class="stack">
+          ${renderLegislationTracker({
+            user: currentUser,
+            selectedBillId: context.selectedBillId,
+          })}
           ${
             isPublicViewer(currentUser)
               ? `<div class="public-safe" data-testid="public-safe-directory-note">
@@ -83,4 +105,87 @@ export function renderApp(root, context) {
     confirmMembershipForSenator(senatorProfile.id);
     context.onCommitteeConfirmed();
   });
+
+  root.querySelector("[data-form='bill-submission']")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const result = createBillDraft({
+      user: currentUser,
+      senatorProfile,
+      title: formData.get("title"),
+      billType: formData.get("billType"),
+      assignedCommitteeId: formData.get("assignedCommitteeId"),
+      plainEnglishSummary: formData.get("plainEnglishSummary"),
+      documentUrl: formData.get("documentUrl"),
+      notesToReviewers: formData.get("notesToReviewers"),
+    });
+
+    if (!result.ok) {
+      setMessage(root, "bill-submission", result.error, "error");
+      return;
+    }
+
+    context.onBillSelected(result.bill.id);
+  });
+
+  root.querySelectorAll("[data-action='select-bill']").forEach((button) => {
+    button.addEventListener("click", () => context.onBillSelected(button.dataset.billId));
+  });
+
+  root.querySelectorAll("[data-action='accept-bill']").forEach((button) => {
+    button.addEventListener("click", () => {
+      const result = acceptBillForFirstReading({
+        user: currentUser,
+        billId: button.dataset.billId,
+      });
+      if (!result.ok) {
+        setMessage(root, "review-action", result.error, "error");
+        return;
+      }
+      context.onBillSelected(result.bill.id);
+    });
+  });
+
+  root.querySelectorAll("[data-action='reject-bill']").forEach((button) => {
+    button.addEventListener("click", () => {
+      const notes = root.querySelector("[data-field='rejection-notes']")?.value || "";
+      const result = rejectBillForRevision({
+        user: currentUser,
+        billId: button.dataset.billId,
+        rejectionNotes: notes,
+      });
+      if (!result.ok) {
+        setMessage(root, "review-action", result.error, "error");
+        return;
+      }
+      context.onBillSelected(result.bill.id);
+    });
+  });
+
+  root.querySelector("[data-form='bill-resubmission']")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const result = resubmitBillRevision({
+      user: currentUser,
+      billId: form.dataset.billId,
+      plainEnglishSummary: formData.get("plainEnglishSummary"),
+      documentUrl: formData.get("documentUrl"),
+      changeSummary: formData.get("changeSummary"),
+      notesToReviewers: formData.get("notesToReviewers"),
+    });
+    if (!result.ok) {
+      setMessage(root, "resubmission", result.error, "error");
+      return;
+    }
+    context.onBillSelected(result.bill.id);
+  });
+}
+
+function setMessage(root, key, message, tone) {
+  const target = root.querySelector(`[data-message='${key}']`);
+  if (!target) return;
+  target.textContent = message;
+  target.dataset.tone = tone;
 }

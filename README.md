@@ -5,11 +5,11 @@ The ASG Senate Legislative Portal is a governance operations application for the
 It is intended to track legislation, committees, bill review, first readings, committee reports, meeting agendas, live votes, public vote records, and senator membership. It is not just a voting app.
 
 ## Current Build Status
-Milestone 1 is implemented as a lightweight frontend/mock-data foundation.
+Milestone 2 is implemented as a lightweight frontend/mock-data workflow.
 
-The repo now includes mock/current-user support, centralized roles and permissions, senator profiles, active/inactive status, committee assignments, committee confirmation onboarding, a committee directory, and validation checks.
+The repo includes mock/current-user support, centralized roles and permissions, senator profiles, active/inactive status, committee assignments, committee confirmation onboarding, a committee directory, bill draft submission, Luis/Jackson review, rejection notes, resubmission, bill status events, and audit-log placeholders.
 
-No bill submission, bill review, agenda, voting, public vote record, backend integration, database, Supabase, or production auth functionality is included in Milestone 1.
+No committee report editing, First Reading completion, agenda, voting, public vote record, backend integration, database, Supabase, or production auth functionality is included in Milestone 2.
 
 ## Repo Structure
 ```txt
@@ -18,7 +18,7 @@ README.md
 assets/reference/          Stitch reference screenshots
 components/                Static frontend rendering modules
 docs/                      Product source-of-truth files
-index.html                 Milestone 1 static app entry point
+index.html                 Static app entry point
 lib/                       Mock data, current user helper, permissions
 main.js                    Browser boot script
 prompts/                   Reproducible Codex milestone prompts
@@ -36,7 +36,7 @@ tests/
 ```
 
 ## Run The App
-The app is dependency-free for Milestone 1. Start the local static server:
+The app is dependency-free for Milestone 2. Start the local static server:
 
 ```bash
 npm start
@@ -71,7 +71,14 @@ or:
 npm run validate
 ```
 
-The validation checks required committee confirmation wording, forbidden committee application wording, role coverage, public/admin permission boundaries, inactive senator voting eligibility, and committee directory fields.
+The validation checks Milestone 1 committee/permission regressions plus Milestone 2 draft submission, Luis/Jackson review, required status labels, rejection-note privacy, resubmission, status events, and audit placeholders.
+
+To run a specific milestone validation:
+
+```bash
+npm run validate:milestone1
+npm run validate:milestone2
+```
 
 ## Source-Of-Truth Docs
 Read these before coding:

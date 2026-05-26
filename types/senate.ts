@@ -43,3 +43,61 @@ export interface CommitteeMembership {
   createdAt: string;
   updatedAt: string;
 }
+
+export type BillMilestoneTwoStatus =
+  | "Draft Submitted"
+  | "Under Chair/Pro Tempore Review"
+  | "Rejected for Revision"
+  | "Resubmitted"
+  | "Accepted for First Reading";
+
+export interface Bill {
+  id: string;
+  billNumber: string;
+  title: string;
+  billType: string;
+  sponsorSenatorProfileId: string;
+  assignedCommitteeId: string;
+  status: BillMilestoneTwoStatus;
+  currentRevisionId: string;
+  finalResult: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BillRevision {
+  id: string;
+  billId: string;
+  revisionNumber: number;
+  documentUrl: string;
+  plainEnglishSummary: string;
+  changeSummary: string;
+  notesToReviewers: string;
+  createdByUserId: string;
+  acceptedForFirstReadingAt: string | null;
+  createdAt: string;
+}
+
+export interface BillStatusEvent {
+  id: string;
+  billId: string;
+  fromStatus: BillMilestoneTwoStatus | null;
+  toStatus: BillMilestoneTwoStatus;
+  actorUserId: string;
+  reason: string;
+  notes: string;
+  createdAt: string;
+}
+
+export interface AuditLog {
+  id: string;
+  actorUserId: string;
+  actionType: string;
+  entityType: string;
+  entityId: string;
+  oldValue: string | null;
+  newValue: string;
+  reason: string;
+  createdAt: string;
+  metadata: Record<string, unknown>;
+}

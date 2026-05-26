@@ -276,11 +276,159 @@ select {
   padding: 0 14px;
 }
 
+.secondary-button {
+  background: #fff;
+  border: 1px solid #333;
+  border-radius: 8px;
+  color: #1a1c1c;
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 42px;
+  padding: 0 14px;
+}
+
 .primary-button:disabled {
   background: #c8c6c6;
   border-color: #c8c6c6;
   color: #474747;
   cursor: not-allowed;
+}
+
+.link-button {
+  background: transparent;
+  border: 0;
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.form-field {
+  display: grid;
+  gap: 6px;
+}
+
+.form-field-wide {
+  grid-column: 1 / -1;
+}
+
+.input,
+.textarea {
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text);
+  min-height: 42px;
+  padding: 10px 12px;
+  width: 100%;
+}
+
+.textarea {
+  min-height: 94px;
+  resize: vertical;
+}
+
+.form-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+
+.form-message {
+  color: var(--muted);
+  margin: 0;
+}
+
+.form-message[data-tone="error"] {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  border-collapse: collapse;
+  min-width: 760px;
+  width: 100%;
+}
+
+.data-table th,
+.data-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.data-table th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.selected-row {
+  background: #fff8ec;
+}
+
+.body-copy {
+  color: var(--text);
+  margin: 0 0 12px;
+}
+
+.detail-block {
+  background: var(--card-muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-top: 10px;
+  padding: 12px;
+}
+
+.detail-block p {
+  margin: 0;
+}
+
+.detail-block p + p {
+  margin-top: 4px;
+}
+
+.timeline {
+  border-left: 2px solid var(--outline-variant, #dfbfbf);
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.timeline li {
+  padding-left: 4px;
+}
+
+.timeline span,
+.timeline small {
+  color: var(--muted);
+  display: block;
+}
+
+.plain-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
 }
 
 .note {
@@ -446,7 +594,8 @@ select {
   }
 
   .details-grid,
-  .metrics {
+  .metrics,
+  .form-grid {
     grid-template-columns: 1fr;
   }
 }
