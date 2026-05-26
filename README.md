@@ -5,29 +5,73 @@ The ASG Senate Legislative Portal is a governance operations application for the
 It is intended to track legislation, committees, bill review, first readings, committee reports, meeting agendas, live votes, public vote records, and senator membership. It is not just a voting app.
 
 ## Current Build Status
-Milestone 0 is documentation and planning only.
+Milestone 1 is implemented as a lightweight frontend/mock-data foundation.
 
-No app features, live voting functionality, backend integration, or production auth have been built as part of Milestone 0.
+The repo now includes mock/current-user support, centralized roles and permissions, senator profiles, active/inactive status, committee assignments, committee confirmation onboarding, a committee directory, and validation checks.
+
+No bill submission, bill review, agenda, voting, public vote record, backend integration, database, Supabase, or production auth functionality is included in Milestone 1.
 
 ## Repo Structure
 ```txt
 AGENTS.md
 README.md
 assets/reference/          Stitch reference screenshots
+components/                Static frontend rendering modules
 docs/                      Product source-of-truth files
+index.html                 Milestone 1 static app entry point
+lib/                       Mock data, current user helper, permissions
+main.js                    Browser boot script
 prompts/                   Reproducible Codex milestone prompts
+scripts/                   Validation scripts
+styles.css                 Stitch-aligned institutional styling
 stitch_output/             Raw Stitch screen output
+types/                     Shared TypeScript interface definitions
 ```
 
-Expected future app structure may include:
+Expected future app structure may later include framework-specific folders:
 
 ```txt
 app/
-components/
-lib/
-types/
 tests/
 ```
+
+## Run The App
+The app is dependency-free for Milestone 1. Start the local static server:
+
+```bash
+npm start
+```
+
+Then open:
+
+```txt
+http://localhost:4173
+```
+
+Use the example current-user selector to test:
+
+- Senator
+- Committee Chair
+- Chair of Senate
+- Pro Tempore
+- Admin
+- Public Viewer
+- Inactive senator
+
+## Run Validation
+Use Node.js to run the Milestone 1 validation script:
+
+```bash
+npm test
+```
+
+or:
+
+```bash
+npm run validate
+```
+
+The validation checks required committee confirmation wording, forbidden committee application wording, role coverage, public/admin permission boundaries, inactive senator voting eligibility, and committee directory fields.
 
 ## Source-Of-Truth Docs
 Read these before coding:

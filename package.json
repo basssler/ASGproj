@@ -1,0 +1,11 @@
+{
+  "name": "asg-senate-legislative-portal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve-static.js",
+    "validate": "node scripts/validate-milestone-1.js",
+    "test": "node scripts/validate-milestone-1.js"
+  }
+}
