@@ -1,20 +1,28 @@
 import { findRevisionById } from "../../lib/mock/bill-revisions.js";
 import { findCommitteeById } from "../../lib/mock/committees.js";
 import { findSenatorById } from "../../lib/mock/senators.js";
-import { canCurrentUserReviewBill, canCurrentUserViewRejectedNotes, getBillTimeline, getReviewQueueBills } from "../../lib/workflow.js";
+import {
+  canCurrentUserAcceptRejectForFirstReading,
+  canCurrentUserFileBill,
+  canCurrentUserViewRejectedNotes,
+  getBillTimeline,
+  getReviewQueueBills,
+} from "../../lib/workflow.js";
 import { formatDate } from "../legislation/legislation-tracker.js";
 
 export function renderReviewQueue({ user }) {
   const queueBills = getReviewQueueBills();
-  const canReviewAny = queueBills.some((bill) => canCurrentUserReviewBill(user, bill));
+  const canAct = queueBills.some(
+    (bill) => canCurrentUserFileBill(user, bill) || canCurrentUserAcceptRejectForFirstReading(user, bill),
+  );
 
   return `
     <article class="card" data-testid="review-queue">
       <div class="card-header">
         <div>
-          <p class="eyebrow">Luis/Jackson Review Queue</p>
-          <h2 class="card-title">Drafts Under Chair/Pro Tempore Review</h2>
-          <p class="card-copy">Only Luis, Chair of Senate, or Jackson, Pro Tempore can accept or reject drafts in this milestone.</p>
+          <p class="eyebrow">Filing And Chair Review</p>
+          <h2 class="card-title">Drafts Awaiting Filing Or Chair Decision</h2>
+          <p class="card-copy">Jackson, Pro Tempore files submitted drafts. Luis, Chair of Senate accepts or rejects bills for First Reading.</p>
         </div>
       </div>
       ${
@@ -22,13 +30,9 @@ export function renderReviewQueue({ user }) {
           ? `<div class="directory-list">
               ${queueBills.map((bill) => renderQueueItem({ user, bill })).join("")}
             </div>`
-          : `<div class="empty-state">No drafts are awaiting Luis/Jackson review.</div>`
+          : `<div class="empty-state">No drafts are awaiting filing or Chair review.</div>`
       }
-      ${
-        !canReviewAny
-          ? `<p class="card-copy" style="margin-top: 12px;">Review actions are hidden for this current user.</p>`
-          : ""
-      }
+      ${!canAct ? `<p class="card-copy" style="margin-top: 12px;">Filing and Chair review actions are hidden for this current user.</p>` : ""}
     </article>
   `;
 }
@@ -45,7 +49,7 @@ function renderQueueItem({ user, bill }) {
       <div class="committee-topline">
         <div>
           <h3 class="committee-name">${bill.title}</h3>
-          <p class="committee-description">${bill.billNumber} - Revision ${revision?.revisionNumber || "?"}</p>
+          <p class="committee-description">${bill.billNumber} - ${bill.status} - Revision ${revision?.revisionNumber || "?"}</p>
         </div>
         <button type="button" class="link-button" data-action="select-bill" data-bill-id="${bill.id}">View detail</button>
       </div>
@@ -53,7 +57,7 @@ function renderQueueItem({ user, bill }) {
         ${detail("Sponsor", sponsor ? `${sponsor.firstName} ${sponsor.lastName}` : "Unknown")}
         ${detail("Committee", committee?.name || "No committee")}
         ${detail("Submitted", revision ? formatDate(revision.createdAt) : "Unknown")}
-        ${detail("Notes to reviewers", revision?.notesToReviewers || "No notes provided.")}
+        ${detail("Notes", revision?.notesToReviewers || "No notes provided.")}
       </dl>
       ${
         rejectionEvents.length && canCurrentUserViewRejectedNotes(user, bill)
@@ -64,15 +68,39 @@ function renderQueueItem({ user, bill }) {
           : ""
       }
       ${
-        canCurrentUserReviewBill(user, bill)
+        canCurrentUserFileBill(user, bill)
+          ? `<div class="form-actions" style="margin-top: 12px;">
+              <button class="primary-button" type="button" data-action="file-bill" data-bill-id="${bill.id}">
+                File Bill
+              </button>
+            </div>`
+          : ""
+      }
+      ${
+        canCurrentUserAcceptRejectForFirstReading(user, bill)
           ? `<div class="form-actions" style="margin-top: 12px;">
               <button class="primary-button" type="button" data-action="accept-bill" data-bill-id="${bill.id}">
                 Accept for First Reading
               </button>
-              <button class="secondary-button" type="button" data-action="select-bill" data-bill-id="${bill.id}">
-                Open rejection panel
-              </button>
             </div>`
+          : ""
+      }
+      ${
+        canCurrentUserAcceptRejectForFirstReading(user, bill)
+          ? `<section class="admin-panel" data-testid="chair-rejection-panel" data-rejection-panel-bill-id="${bill.id}" style="margin-top: 12px;">
+              <h4 class="section-title">Return For Revision</h4>
+              <p class="card-copy">Rejection notes are required and will create a status event and audit placeholder.</p>
+              <label class="form-field" style="margin-top: 10px;">
+                <span class="field-label">Rejection notes</span>
+                <textarea class="textarea" data-field="rejection-notes" rows="3" required></textarea>
+              </label>
+              <div class="form-actions" style="margin-top: 10px;">
+                <button class="secondary-button" type="button" data-action="reject-bill" data-bill-id="${bill.id}">
+                  Reject / Return for Revision
+                </button>
+                <p class="form-message" data-message="review-action-${bill.id}"></p>
+              </div>
+            </section>`
           : ""
       }
     </section>

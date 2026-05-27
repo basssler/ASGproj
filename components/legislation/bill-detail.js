@@ -3,11 +3,13 @@ import { findRevisionById, findRevisionsByBillId } from "../../lib/mock/bill-rev
 import { findBillById } from "../../lib/mock/bills.js";
 import { findCommitteeById } from "../../lib/mock/committees.js";
 import { findSenatorById } from "../../lib/mock/senators.js";
+import { findVoteSessionsByBillId } from "../../lib/mock/vote-sessions.js";
+import { canPublishPublicRecord, getPublicBillRecordByBillId } from "../../lib/public-records.js";
 import { renderReportSummary } from "../committees/committee-report-page.js";
 import {
   canCurrentUserCompleteFirstReading,
   canCurrentUserResubmitBill,
-  canCurrentUserReviewBill,
+  canCurrentUserAcceptRejectForFirstReading,
   canCurrentUserViewRejectedNotes,
   getBillTimeline,
   getCommitteeReportForBill,
@@ -42,6 +44,8 @@ export function renderBillDetail({ user, selectedBillId }) {
   const timeline = getBillTimeline(bill.id);
   const auditLogs = findAuditLogsByEntity("Bill", bill.id);
   const committeeReport = getCommitteeReportForBill(bill.id);
+  const voteSession = findVoteSessionsByBillId(bill.id).at(-1);
+  const publicRecord = getPublicBillRecordByBillId(bill.id);
   const canViewRejectedNotes = canCurrentUserViewRejectedNotes(user, bill);
   const rejectionEvents = timeline.filter((event) => event.toStatus === "Rejected for Revision");
 
@@ -71,7 +75,7 @@ export function renderBillDetail({ user, selectedBillId }) {
         ${detailBlock("Draft document", currentRevision?.documentUrl || "No document placeholder")}
         ${
           user.role !== "Public Viewer"
-            ? detailBlock("Notes to Luis/Jackson", currentRevision?.notesToReviewers || "No notes provided.")
+            ? detailBlock("Notes to Pro Tempore and Chair", currentRevision?.notesToReviewers || "No notes provided.")
             : ""
         }
       </section>
@@ -86,7 +90,7 @@ export function renderBillDetail({ user, selectedBillId }) {
       }
 
       ${
-        canCurrentUserReviewBill(user, bill)
+        canCurrentUserAcceptRejectForFirstReading(user, bill)
           ? renderReviewControls(bill)
           : ""
       }
@@ -107,12 +111,12 @@ export function renderBillDetail({ user, selectedBillId }) {
             : `<div class="empty-state">No committee report has been attached yet.</div>`
         }
         ${
-          bill.status === "Accepted for First Reading" && canCurrentUserCompleteFirstReading(user, bill)
+          canCurrentUserCompleteFirstReading(user, bill)
             ? `<div class="admin-panel" style="margin-top: 14px;" data-testid="bill-detail-first-reading-controls">
                 <h3 class="section-title">First Reading Completion</h3>
-                <p class="card-copy">First Reading cannot be completed unless a committee report exists.</p>
+                <p class="card-copy">First Reading may be completed after the bill is scheduled and read. A committee report is not required until before Second Reading/vote scheduling.</p>
                 <div class="form-actions">
-                  <button class="primary-button" type="button" data-action="complete-first-reading" data-bill-id="${bill.id}" ${committeeReport ? "" : "disabled"}>
+                  <button class="primary-button" type="button" data-action="complete-first-reading" data-bill-id="${bill.id}">
                     Complete First Reading
                   </button>
                   <p class="form-message" data-message="first-reading"></p>
@@ -120,6 +124,14 @@ export function renderBillDetail({ user, selectedBillId }) {
               </div>`
             : ""
         }
+      </section>
+
+      <hr class="divider" />
+
+      <section data-testid="bill-detail-vote-section">
+        <h3 class="section-title">Vote Session</h3>
+        ${voteSession ? renderVoteSummary(voteSession) : `<div class="empty-state">No vote session has been scheduled yet.</div>`}
+        ${renderPublicRecordPublishPanel({ user, bill, voteSession, publicRecord })}
       </section>
 
       <hr class="divider" />
@@ -170,10 +182,97 @@ export function renderBillDetail({ user, selectedBillId }) {
   `;
 }
 
+function renderPublicRecordPublishPanel({ user, bill, voteSession, publicRecord }) {
+  if (publicRecord) {
+    return `
+      <div class="public-safe" style="margin-top: 12px;" data-testid="public-record-published-note">
+        Public record published on ${formatDate(publicRecord.publishedAt)}.
+      </div>
+    `;
+  }
+
+  if (!voteSession || voteSession.status !== "Closed" || !["Passed", "Failed", "Other Final Result"].includes(bill.status)) {
+    return "";
+  }
+
+  const canPublish = canPublishPublicRecord(user, bill, voteSession);
+  return `
+    <div class="admin-panel" style="margin-top: 12px;" data-testid="public-record-publish-panel">
+      <h3 class="section-title">Ready to Publish Public Record</h3>
+      <p class="card-copy">Publishing creates a PublicBillRecord, status event, and audit placeholder. Public Record Published is set only during publication.</p>
+      <div class="form-actions" style="margin-top: 12px;">
+        <button class="primary-button" type="button" data-action="publish-public-record" data-bill-id="${bill.id}" data-vote-session-id="${voteSession.id}" ${canPublish ? "" : "disabled"}>
+          Publish Public Record
+        </button>
+        <p class="form-message" data-message="public-record-publish"></p>
+      </div>
+    </div>
+  `;
+}
+
+function renderVoteSummary(voteSession) {
+  if (voteSession.status === "Open") {
+    return `
+      <div class="report-panel">
+        <div class="card-header">
+          <div>
+            <h4 class="section-title">Vote ${voteSession.status}</h4>
+            <p class="card-copy">${voteSession.motionText}</p>
+          </div>
+          <span class="chip chip-info">Totals Hidden</span>
+        </div>
+        <dl class="details-grid">
+          ${detail("Quorum required", `${voteSession.quorumRequired} senators`)}
+          ${detail("Timer", voteSession.timerSeconds ? `${voteSession.timerSeconds} seconds` : "No auto-close timer")}
+        </dl>
+      </div>
+    `;
+  }
+
+  if (voteSession.status === "Closed") {
+    return `
+      <div class="report-panel">
+        <div class="card-header">
+          <div>
+            <h4 class="section-title">Vote Closed</h4>
+            <p class="card-copy">${voteSession.motionText}</p>
+          </div>
+          <span class="chip ${voteSession.finalResult === "Passed" ? "chip-success" : "chip-danger"}">${voteSession.finalResult || "Result Pending"}</span>
+        </div>
+        <dl class="details-grid">
+          ${detail("Yes", voteSession.yesCount)}
+          ${detail("No", voteSession.noCount)}
+          ${detail("Abstain", voteSession.abstainCount)}
+          ${detail("Present", voteSession.presentCount)}
+          ${detail("Quorum met", voteSession.quorumMet ? "Yes" : "No")}
+          ${detail("Closed", voteSession.closedAt ? formatDate(voteSession.closedAt) : "Not closed")}
+        </dl>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="report-panel">
+      <div class="card-header">
+        <div>
+          <h4 class="section-title">Vote Pending</h4>
+          <p class="card-copy">${voteSession.motionText}</p>
+        </div>
+        <span class="chip chip-warning">Pending</span>
+      </div>
+      <dl class="details-grid">
+        ${detail("Vote session", voteSession.id)}
+        ${detail("Quorum required", `${voteSession.quorumRequired} senators`)}
+      </dl>
+    </div>
+  `;
+}
+
 function renderReviewControls(bill) {
   return `
     <section class="admin-panel" data-testid="review-controls">
-      <h3 class="section-title">Luis/Jackson Review Controls</h3>
+      <h3 class="section-title">Chair Review Controls</h3>
+      <p class="card-copy">Only the Chair of Senate accepts or rejects bills for First Reading in the MVP.</p>
       <div class="form-actions">
         <button class="primary-button" type="button" data-action="accept-bill" data-bill-id="${bill.id}">
           Accept for First Reading
@@ -211,7 +310,7 @@ function renderResubmissionForm(bill) {
           <input class="input" name="changeSummary" type="text" required />
         </label>
         <label class="form-field form-field-wide">
-          <span class="field-label">Response notes to Luis/Jackson</span>
+          <span class="field-label">Response notes to Pro Tempore and Chair</span>
           <textarea class="textarea" name="notesToReviewers" rows="3"></textarea>
         </label>
         <div class="form-actions">

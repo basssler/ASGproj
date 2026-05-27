@@ -1,11 +1,7 @@
 import { findCommitteeById } from "../../lib/mock/committees.js";
-import { findCommitteeReportByBillId } from "../../lib/mock/committee-reports.js";
+import { COMMITTEE_RECOMMENDATIONS, findCommitteeReportByBillId } from "../../lib/mock/committee-reports.js";
 import { findSenatorById } from "../../lib/mock/senators.js";
-import {
-  canCurrentUserCreateCommitteeReport,
-  canCurrentUserAttachCommitteeReport,
-  canCurrentUserCompleteFirstReading,
-} from "../../lib/workflow.js";
+import { canCurrentUserCreateCommitteeReport } from "../../lib/workflow.js";
 import { formatDate } from "../legislation/legislation-tracker.js";
 
 export function renderCommitteeReportPage({ user, bill }) {
@@ -19,9 +15,7 @@ export function renderCommitteeReportPage({ user, bill }) {
   }
 
   const committee = findCommitteeById(bill.assignedCommitteeId);
-  const chair = committee?.chairSenatorProfileId
-    ? findSenatorById(committee.chairSenatorProfileId)
-    : null;
+  const chair = committee?.chairSenatorProfileId ? findSenatorById(committee.chairSenatorProfileId) : null;
   const report = findCommitteeReportByBillId(bill.id);
 
   return `
@@ -35,7 +29,7 @@ export function renderCommitteeReportPage({ user, bill }) {
       </div>
 
       <div class="note">
-        Committee report editing authority is pending ASG confirmation.
+        Committee reports are delivered after First Reading and must be submitted before Second Reading/vote scheduling.
       </div>
 
       <dl class="details-grid" style="margin-top: 14px;">
@@ -43,43 +37,9 @@ export function renderCommitteeReportPage({ user, bill }) {
         ${detail("Committee chair", chair ? `${chair.firstName} ${chair.lastName}` : "No chair on file")}
       </dl>
 
-      ${
-        report
-          ? renderReportSummary(report)
-          : `<div class="empty-state" style="margin-top: 14px;">No committee report has been attached yet.</div>`
-      }
+      ${report ? renderReportSummary(report) : `<div class="empty-state" style="margin-top: 14px;">No committee report has been submitted yet.</div>`}
 
-      ${
-        !report && canCurrentUserCreateCommitteeReport(user, bill)
-          ? renderReportForm(bill)
-          : ""
-      }
-
-      ${
-        report && canCurrentUserAttachCommitteeReport(user, bill) && report.status !== "attached"
-          ? `<div class="form-actions" style="margin-top: 14px;">
-              <button class="secondary-button" type="button" data-action="attach-report" data-bill-id="${bill.id}" data-report-id="${report.id}">
-                Attach Report To First Reading
-              </button>
-              <p class="form-message" data-message="report-action"></p>
-            </div>`
-          : ""
-      }
-
-      ${
-        canCurrentUserCompleteFirstReading(user, bill)
-          ? `<div class="admin-panel" style="margin-top: 14px;" data-testid="first-reading-controls">
-              <h3 class="section-title">First Reading Controls</h3>
-              <p class="card-copy">First Reading completion is blocked until a committee report is attached.</p>
-              <div class="form-actions">
-                <button class="primary-button" type="button" data-action="complete-first-reading" data-bill-id="${bill.id}" ${report ? "" : "disabled"}>
-                  Complete First Reading
-                </button>
-                <p class="form-message" data-message="first-reading"></p>
-              </div>
-            </div>`
-          : ""
-      }
+      ${!report && canCurrentUserCreateCommitteeReport(user, bill) ? renderReportForm(bill) : ""}
     </article>
   `;
 }
@@ -93,14 +53,14 @@ export function renderReportSummary(report) {
           <h3 class="section-title">${report.reportTitle}</h3>
           <p class="card-copy">Recommendation: ${report.recommendation}</p>
         </div>
-        <span class="chip ${report.status === "attached" ? "chip-success" : "chip-info"}">${report.status}</span>
+        <span class="chip ${report.status === "submitted" ? "chip-success" : "chip-info"}">${report.status}</span>
       </div>
       <p class="body-copy">${report.reportText}</p>
       <dl class="details-grid">
         ${detail("Amendments summary", report.amendmentsSummary)}
         ${detail("Submitted by", submitter || report.submittedByUserId)}
         ${detail("Submitted date", report.submittedAt ? formatDate(report.submittedAt) : "Not submitted")}
-        ${detail("Attached to First Reading", report.attachedToFirstReadingAt ? formatDate(report.attachedToFirstReadingAt) : "Not attached")}
+        ${detail("Delivered before Second Reading", report.deliveredBeforeSecondReadingAt ? formatDate(report.deliveredBeforeSecondReadingAt) : "Not delivered")}
       </dl>
     </section>
   `;
@@ -115,7 +75,9 @@ function renderReportForm(bill) {
       </label>
       <label class="form-field">
         <span class="field-label">Recommendation</span>
-        <input class="input" name="recommendation" type="text" placeholder="Example: Do Pass" required />
+        <select class="input" name="recommendation" required>
+          ${COMMITTEE_RECOMMENDATIONS.map((value) => `<option value="${value}">${value}</option>`).join("")}
+        </select>
       </label>
       <label class="form-field form-field-wide">
         <span class="field-label">Report text</span>

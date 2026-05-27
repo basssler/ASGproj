@@ -13,9 +13,10 @@ This file defines voting behavior for the MVP until official ASG rules are fully
 
 ## Quorum Assumptions
 - Quorum must be shown before and during votes.
-- Exact quorum formula is unresolved.
+- Quorum for Senate meetings is one-half of senators on roll.
 - MVP assumes Present counts toward quorum.
 - Senators marked inactive cannot vote and should not count as active eligible voters.
+- Live voting implementation remains a later milestone; Milestone 4 only creates pending vote-session shells for scheduled Second Reading/vote items.
 
 ## Open Vote Behavior
 When a vote is open:
@@ -119,7 +120,6 @@ After vote close and publication:
 - Motion type requires a different threshold.
 
 ## Open ASG Rule Confirmations Needed
-- Exact quorum formula.
 - Whether Present counts toward quorum in all cases.
 - Whether Abstain affects passage threshold.
 - Whether senators can change votes before close.

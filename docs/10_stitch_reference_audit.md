@@ -76,7 +76,7 @@ Reference:
 Use this for:
 
 - Bill submission form
-- Notes to Luis/Jackson
+- Notes to Pro Tempore and Chair
 - Draft document placeholder
 
 ### 6. Admin Review Queue
@@ -86,7 +86,7 @@ Reference:
 
 Use this for:
 
-- Luis/Jackson review workflow
+- Pro Tempore filing and Chair review workflow
 - Accept/return for revision UI
 - Review notes panel
 
@@ -117,10 +117,11 @@ Stitch made good-looking screens, but it does not enforce product logic.
 
 Codex must preserve these rules:
 
-- Bills go to Luis/Jackson for review.
+- Bills are filed by the Pro Tempore and accepted/rejected for First Reading by the Chair of Senate.
 - Accepted bills go to First Reading.
-- First Reading includes committee report.
-- Next meeting schedules vote.
+- First Reading does not require a committee report.
+- After First Reading, the Chair refers bills to committee.
+- Committee report is required before Second Reading/vote scheduling.
 - Public votes are shown after closing.
 - Public pop-out hides totals while open.
 - Committee assignment is confirmation, not application.

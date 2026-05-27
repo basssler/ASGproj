@@ -5,10 +5,13 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/serve-static.js",
-    "validate": "npm run validate:milestone1 && npm run validate:milestone2 && npm run validate:milestone3",
+    "validate": "npm run validate:milestone1 && npm run validate:milestone2 && npm run validate:milestone3 && npm run validate:milestone4 && npm run validate:milestone5 && npm run validate:milestone6",
     "validate:milestone1": "node scripts/validate-milestone-1.js",
     "validate:milestone2": "node scripts/validate-milestone-2.js",
     "validate:milestone3": "node scripts/validate-milestone-3.js",
+    "validate:milestone4": "node scripts/validate-milestone-4.js",
+    "validate:milestone5": "node scripts/validate-milestone-5.js",
+    "validate:milestone6": "node scripts/validate-milestone-6.js",
     "test": "npm run validate"
   }
 }

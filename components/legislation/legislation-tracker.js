@@ -12,7 +12,7 @@ export function renderLegislationTracker({ user, selectedBillId }) {
           <p class="eyebrow">Legislation Tracker</p>
           <h2 class="card-title">Draft And Review Status</h2>
           <p class="card-copy">
-            Milestone 3 tracks private draft review, committee reports, and First Reading status.
+            Milestone 4 tracks filing, Chair review, First Reading, committee reports, and Second Reading scheduling.
           </p>
         </div>
       </div>
@@ -59,8 +59,16 @@ function renderBillRow(bill, selectedBillId) {
 export function statusChipClass(status) {
   if (status === "Accepted for First Reading") return "chip-success";
   if (status === "First Reading Completed") return "chip-success";
+  if (status === "Committee Report Submitted") return "chip-success";
+  if (status === "Scheduled for Second Reading / Vote") return "chip-info";
+  if (status === "Live Vote Open") return "chip-info";
+  if (status === "Vote Closed") return "chip-info";
+  if (status === "Passed") return "chip-success";
+  if (status === "Failed") return "chip-danger";
+  if (status === "Other Final Result") return "chip-warning";
   if (status === "Rejected for Revision") return "chip-danger";
-  if (status === "Under Chair/Pro Tempore Review") return "chip-info";
+  if (status === "Under Chair Review") return "chip-info";
+  if (status === "Filed by Pro Tempore") return "chip-info";
   return "chip-warning";
 }
 

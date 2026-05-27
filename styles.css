@@ -570,6 +570,52 @@ select {
   padding: 12px;
 }
 
+.public-nav {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+}
+
+.public-nav a {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.agenda-sections {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.agenda-section {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+.agenda-item {
+  align-items: start;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 14px;
+}
+
+.agenda-meta {
+  align-items: end;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 @media (max-width: 860px) {
   .topbar-inner,
   .hero,
@@ -603,7 +649,12 @@ select {
 
   .details-grid,
   .metrics,
-  .form-grid {
+  .form-grid,
+  .agenda-item {
     grid-template-columns: 1fr;
+  }
+
+  .agenda-meta {
+    align-items: start;
   }
 }

@@ -1,22 +1,20 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
 import { renderCommitteeDirectory } from "../components/committees/committee-directory.js";
 import { renderCommitteeReportPage } from "../components/committees/committee-report-page.js";
 import { renderBillDetail } from "../components/legislation/bill-detail.js";
 import { auditLogs } from "../lib/mock/audit-logs.js";
 import { bills } from "../lib/mock/bills.js";
-import { billStatusEvents, findStatusEventsByBillId } from "../lib/mock/bill-status-events.js";
+import { findStatusEventsByBillId } from "../lib/mock/bill-status-events.js";
 import { committeeReports } from "../lib/mock/committee-reports.js";
 import { findMembershipBySenatorId } from "../lib/mock/committee-memberships.js";
 import { findSenatorByUserId } from "../lib/mock/senators.js";
 import { users } from "../lib/mock/users.js";
 import {
-  acceptBillForFirstReading,
-  attachCommitteeReportToBill,
+  acceptBillForFirstReadingByChair,
   completeFirstReading,
   createBillDraft,
-  createCommitteeReport,
-  getCommitteeReportForBill,
+  fileBillByProTempore,
+  referBillToCommittee,
+  scheduleFirstReading,
 } from "../lib/workflow.js";
 
 const failures = [];
@@ -33,27 +31,12 @@ function userByRole(role) {
   return users.find((user) => user.role === role);
 }
 
-function implementationText() {
-  const roots = ["components", "lib", "types", "index.html", "main.js", "styles.css"];
-  const files = [];
-  for (const root of roots) collectFiles(root, files);
-  return files.map((file) => readFileSync(file, "utf8")).join("\n");
-}
-
-function collectFiles(path, files) {
-  const stats = statSync(path);
-  if (stats.isFile()) {
-    files.push(path);
-    return;
-  }
-  for (const entry of readdirSync(path)) collectFiles(join(path, entry), files);
-}
-
 function acceptedBillFixture(title) {
   const senatorUser = userById("user-senator-maya");
   const senatorProfile = findSenatorByUserId(senatorUser.id);
   const membership = findMembershipBySenatorId(senatorProfile.id);
   const luisUser = userById("user-luis");
+  const jacksonUser = userById("user-jackson");
   const draft = createBillDraft({
     user: senatorUser,
     senatorProfile,
@@ -63,20 +46,19 @@ function acceptedBillFixture(title) {
     plainEnglishSummary: `${title} validation summary.`,
   });
   assert(draft.ok, `${title}: draft should be created.`);
-  const accepted = acceptBillForFirstReading({
+  const filed = fileBillByProTempore({ user: jacksonUser, billId: draft.bill.id });
+  assert(filed.ok, `${title}: draft should be filed by Pro Tempore.`);
+  const accepted = acceptBillForFirstReadingByChair({
     user: luisUser,
     billId: draft.bill.id,
   });
-  assert(accepted.ok, `${title}: draft should be accepted for First Reading.`);
+  assert(accepted.ok, `${title}: draft should be accepted by Chair for First Reading.`);
   return accepted.bill;
 }
 
 const luisUser = userById("user-luis");
-const jacksonUser = userById("user-jackson");
 const publicUser = userByRole("Public Viewer");
-const acceptedBill = acceptedBillFixture("Validation Committee Report Bill");
-const noReportBill = acceptedBillFixture("Validation Missing Report Bill");
-const otherAcceptedBill = acceptedBillFixture("Validation Wrong Attachment Bill");
+const acceptedBill = acceptedBillFixture("Validation First Reading Bill");
 
 assert(committeeReports.length > 0, "CommitteeReport mock entity should exist.");
 assert(
@@ -92,7 +74,7 @@ assert(
       "status",
       "submittedByUserId",
       "submittedAt",
-      "attachedToFirstReadingAt",
+      "deliveredBeforeSecondReadingAt",
       "createdAt",
       "updatedAt",
     ].every((field) => field in report),
@@ -100,73 +82,26 @@ assert(
   "CommitteeReport mock records should include required fields.",
 );
 
-const missingRecommendation = createCommitteeReport({
+const completeBeforeSchedule = completeFirstReading({
   user: luisUser,
   billId: acceptedBill.id,
-  reportTitle: "Invalid Report",
-  recommendation: "",
-  reportText: "Report text exists.",
 });
-assert(!missingRecommendation.ok, "Missing recommendation should block report submission.");
+assert(!completeBeforeSchedule.ok, "First Reading cannot complete before it is scheduled.");
 
-const missingReportText = createCommitteeReport({
+const scheduled = scheduleFirstReading({
   user: luisUser,
   billId: acceptedBill.id,
-  reportTitle: "Invalid Report",
-  recommendation: "Do Pass",
-  reportText: "",
+  meetingId: "meeting-2026-05-28",
 });
-assert(!missingReportText.ok, "Missing report text should block report submission.");
-
-const reportResult = createCommitteeReport({
-  user: luisUser,
-  billId: acceptedBill.id,
-  reportTitle: "Validation Committee Report",
-  recommendation: "Do Pass",
-  reportText: "The committee recommends First Reading after review.",
-  amendmentsSummary: "No amendments recommended.",
-});
-assert(reportResult.ok, "Accepted for First Reading bill should receive committee report.");
-assert(reportResult.report.billId === acceptedBill.id, "Report should attach to the correct bill id.");
-
-const wrongAttachment = attachCommitteeReportToBill({
-  user: jacksonUser,
-  billId: otherAcceptedBill.id,
-  reportId: reportResult.report.id,
-});
-assert(!wrongAttachment.ok, "Report cannot attach to the wrong bill.");
-
-const completeWithoutReport = completeFirstReading({
-  user: jacksonUser,
-  billId: noReportBill.id,
-});
-assert(!completeWithoutReport.ok, "First Reading cannot complete without committee report.");
-
-const underReviewBill = bills.find((bill) => bill.status === "Under Chair/Pro Tempore Review");
-const completeWrongStatus = completeFirstReading({
-  user: jacksonUser,
-  billId: underReviewBill.id,
-});
-assert(!completeWrongStatus.ok, "Bill not in Accepted for First Reading cannot complete First Reading.");
-
-const attachResult = attachCommitteeReportToBill({
-  user: jacksonUser,
-  billId: acceptedBill.id,
-  reportId: reportResult.report.id,
-});
-assert(attachResult.ok, "Report should attach to accepted bill.");
-assert(attachResult.report.status === "attached", "Attached report status should be attached.");
-assert(Boolean(attachResult.report.attachedToFirstReadingAt), "Attached report should have attached date.");
+assert(scheduled.ok, "Accepted bill can be scheduled for First Reading.");
+assert(scheduled.bill.status === "Scheduled for First Reading", "Scheduling should move bill to Scheduled for First Reading.");
 
 const completeResult = completeFirstReading({
-  user: jacksonUser,
+  user: luisUser,
   billId: acceptedBill.id,
 });
-assert(completeResult.ok, "First Reading should complete after committee report exists.");
-assert(
-  completeResult.bill.status === "First Reading Completed",
-  "Completing First Reading should move bill to First Reading Completed.",
-);
+assert(completeResult.ok, "First Reading should complete without requiring a committee report.");
+assert(completeResult.bill.status === "First Reading Completed", "Completing First Reading should move bill to First Reading Completed.");
 assert(
   findStatusEventsByBillId(acceptedBill.id).some((event) => event.toStatus === "First Reading Completed"),
   "First Reading completion should create BillStatusEvent.",
@@ -175,55 +110,38 @@ assert(
   auditLogs.some((entry) => entry.entityId === acceptedBill.id && entry.actionType === "bill.first_reading.completed"),
   "First Reading completion should create audit-log placeholder.",
 );
+
+const referral = referBillToCommittee({
+  user: luisUser,
+  billId: acceptedBill.id,
+  committeeId: acceptedBill.assignedCommitteeId,
+});
+assert(referral.ok, "Chair can refer bill to committee after First Reading.");
+assert(referral.bill.status === "Committee Report Pending", "Referral should move bill to Committee Report Pending.");
 assert(
-  auditLogs.some((entry) => entry.entityId === acceptedBill.id && entry.actionType === "committee_report.attached"),
-  "Report attachment should create audit-log placeholder.",
+  findStatusEventsByBillId(acceptedBill.id).some((event) => event.toStatus === "Referred to Committee"),
+  "Referral should create Referred to Committee status event.",
 );
 assert(
-  getCommitteeReportForBill(acceptedBill.id)?.id === reportResult.report.id,
-  "getCommitteeReportForBill should return the report for the bill.",
+  findStatusEventsByBillId(acceptedBill.id).some((event) => event.toStatus === "Committee Report Pending"),
+  "Referral should create Committee Report Pending status event.",
 );
 
 const detailHtml = renderBillDetail({ user: luisUser, selectedBillId: acceptedBill.id });
 assert(detailHtml.includes("Committee Report"), "Bill detail should display report section.");
-assert(detailHtml.includes("Validation Committee Report"), "Bill detail should show report title.");
-assert(detailHtml.includes("First Reading Completed"), "Bill detail should show First Reading Completed timeline/status.");
-
-const noReportDetail = renderBillDetail({ user: luisUser, selectedBillId: noReportBill.id });
-assert(
-  noReportDetail.includes("No committee report has been attached yet."),
-  "Bill detail should show no-report empty state.",
-);
+assert(detailHtml.includes("No committee report has been submitted yet.") || detailHtml.includes("No committee report has been attached yet."), "Bill detail should show no-report empty state.");
+assert(detailHtml.includes("Committee Report Pending"), "Bill detail should show corrected status/timeline.");
 
 const reportPageHtml = renderCommitteeReportPage({ user: luisUser, bill: acceptedBill });
-assert(reportPageHtml.includes("Committee report editing authority is pending ASG confirmation."), "Report page should show unresolved permission notice.");
-assert(reportPageHtml.includes("Recommendation"), "Report page should show recommendation.");
-assert(reportPageHtml.includes("Submitted date"), "Report page should show submitted date.");
+assert(reportPageHtml.includes("before Second Reading"), "Report page should place reports before Second Reading.");
+assert(reportPageHtml.includes("No committee report has been submitted yet."), "Report page should show no-report empty state.");
 
 const directoryHtml = renderCommitteeDirectory({ user: luisUser });
 assert(directoryHtml.includes("Committee reports"), "Committee directory should include committee report count label.");
 assert(directoryHtml.includes("Student Affairs Committee"), "Committee directory should still render committee names.");
 
 const publicDetail = renderBillDetail({ user: publicUser, selectedBillId: acceptedBill.id });
-assert(publicDetail.includes("Committee Report"), "Public-safe detail can show report section for public-safe completed bill.");
-
-const text = implementationText();
-for (const forbidden of ["First Read", "Reading Complete", "Ready for Vote", "Scheduled for Vote"]) {
-  assert(
-    !text.includes(`>${forbidden}<`) && !text.includes(`"${forbidden}"`) && !text.includes(`'${forbidden}'`),
-    `Forbidden or out-of-scope status label appears: ${forbidden}`,
-  );
-}
-for (const forbiddenAction of ["schedule-vote", "open-vote", "close-vote", "vote-session"]) {
-  assert(!text.includes(forbiddenAction), `Out-of-scope agenda or voting behavior appears: ${forbiddenAction}`);
-}
-
-for (const event of billStatusEvents) {
-  assert(
-    event.toStatus !== "Scheduled for Vote",
-    "Milestone 3 must not create Scheduled for Vote status events.",
-  );
-}
+assert(publicDetail.includes("Committee Report"), "Public-safe detail can show report section for public-safe bill.");
 
 if (failures.length) {
   console.error("Milestone 3 validation failed:");

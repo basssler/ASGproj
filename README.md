@@ -2,14 +2,14 @@
 
 The ASG Senate Legislative Portal is a governance operations application for the University of Arkansas Associated Student Government Senate.
 
-It is intended to track legislation, committees, bill review, first readings, committee reports, meeting agendas, live votes, public vote records, and senator membership. It is not just a voting app.
+It tracks legislation, committees, bill review, first readings, committee reports, meeting agendas, live vote operation, public vote display, and senator membership. It is not just a voting app.
 
 ## Current Build Status
-Milestone 3 is implemented as a lightweight frontend/mock-data workflow.
+Milestone 6 is implemented as a lightweight frontend/mock-data workflow.
 
-The repo includes mock/current-user support, centralized roles and permissions, senator profiles, active/inactive status, committee assignments, committee confirmation onboarding, a committee directory, bill draft submission, Luis/Jackson review, rejection notes, resubmission, committee reports, First Reading completion, bill status events, and audit-log placeholders.
+The repo includes mock/current-user support, centralized roles and permissions, senator profiles, active/inactive status, committee assignments, committee confirmation onboarding, a committee directory, bill draft submission, Pro Tempore filing, Chair-only accept/reject review, rejection notes, resubmission, First Reading scheduling/completion, committee referral, committee report submission, meeting agendas, Second Reading/vote scheduling, pending/open/closed vote sessions, senator vote casting, vote result calculation, public pop-out open/closed display, public bill record publication, searchable public archive/detail views, bill status events, and audit-log placeholders.
 
-No meeting agenda, vote scheduling, live voting, public vote record, backend integration, database, Supabase, or production auth functionality is included in Milestone 3.
+No admin correction flow for closed votes or public records, backend integration, database, Supabase, production auth, or real-time infrastructure is included in Milestone 6.
 
 ## Repo Structure
 ```txt
@@ -28,15 +28,8 @@ stitch_output/             Raw Stitch screen output
 types/                     Shared TypeScript interface definitions
 ```
 
-Expected future app structure may later include framework-specific folders:
-
-```txt
-app/
-tests/
-```
-
 ## Run The App
-The app is dependency-free for Milestone 3. Start the local static server:
+The app is dependency-free. Start the local static server:
 
 ```bash
 npm start
@@ -59,7 +52,7 @@ Use the example current-user selector to test:
 - Inactive senator
 
 ## Run Validation
-Use Node.js to run the Milestone 1 validation script:
+Run the full validation suite:
 
 ```bash
 npm test
@@ -71,7 +64,7 @@ or:
 npm run validate
 ```
 
-The validation checks Milestone 1 committee/permission regressions, Milestone 2 draft submission and review, and Milestone 3 committee reports and First Reading completion.
+The validation checks Milestone 1 committee/permission regressions, Milestone 2 filing and Chair review, Milestone 3 First Reading and committee referral, Milestone 4 meeting agenda / Second Reading vote scheduling, Milestone 5 live voting / public pop-out behavior, and Milestone 6 public record publication/archive behavior.
 
 To run a specific milestone validation:
 
@@ -79,10 +72,29 @@ To run a specific milestone validation:
 npm run validate:milestone1
 npm run validate:milestone2
 npm run validate:milestone3
+npm run validate:milestone4
+npm run validate:milestone5
+npm run validate:milestone6
 ```
 
 ## Implementation Notes
-Committee report editing authority is unresolved in the product docs, so Milestone 3 keeps permissions conservative: committee chairs may submit reports only for the committee they chair, while Luis and Jackson can attach reports and complete First Reading. Admin completion remains placeholder-only unless later explicitly delegated.
+The corrected procedure is:
+
+1. Senator submits a bill draft.
+2. Pro Tempore receives/files the bill.
+3. Chair of Senate accepts or rejects for First Reading.
+4. First Reading is scheduled and completed without requiring a committee report.
+5. Chair refers the bill to committee after First Reading.
+6. Committee chair submits a report before Second Reading.
+7. Chair schedules Second Reading/vote only after report submission.
+8. Scheduling creates a pending vote-session shell.
+9. The Chair of Senate can open and close the vote session in Milestone 5.
+10. Active eligible senators can cast or change Yes, No, Abstain, and Present votes while open.
+11. Public pop-out display hides vote totals and choices while open, then reveals final totals and roll-call after close.
+12. Authorized publication creates a PublicBillRecord, moves the bill to Public Record Published, and adds status/audit placeholders.
+13. Public archive and detail views show only published public-safe final records.
+
+Milestone 6 uses local/mock state only. A page refresh resets in-browser actions back to the module defaults.
 
 ## Source-Of-Truth Docs
 Read these before coding:
@@ -104,17 +116,12 @@ When documents conflict, follow the source-of-truth order in `AGENTS.md`.
 ## Milestone Roadmap
 1. Milestone 0: Source of truth docs
 2. Milestone 1: Auth, roles, senators, committees
-3. Milestone 2: Bill draft submission and review
-4. Milestone 3: Committee reports and First Reading
-5. Milestone 4: Meeting agendas and vote scheduling
+3. Milestone 2: Bill draft submission, filing, and Chair review
+4. Milestone 3: First Reading and committee referral
+5. Milestone 4: Meeting agendas and Second Reading/vote scheduling
 6. Milestone 5: Live voting engine and public pop-out
 7. Milestone 6: Bill record and public archive
 8. Milestone 7: Admin controls, audit log, and hardening
-
-## How To Use The Docs
-Use `docs/02_asg_legislative_workflow.md` as the sacred workflow file. Use `docs/03_voting_rules.md` for vote privacy, open/closed vote behavior, and result assumptions. Use `docs/08_decision_log.md` for unresolved governance questions.
-
-If a future implementation requires a procedural assumption, update the decision log instead of silently deciding.
 
 ## How Future Codex Prompts Should Be Run
 Start each milestone by telling Codex:
@@ -122,14 +129,3 @@ Start each milestone by telling Codex:
 ```txt
 Read AGENTS.md and all files in /docs before coding. Follow /docs/02_asg_legislative_workflow.md as the workflow source of truth and /docs/03_voting_rules.md for voting behavior. Build only the requested milestone.
 ```
-
-Then use the relevant prompt from `/prompts/`.
-
-Milestone 1 should use:
-
-```txt
-prompts/01_milestone_1_auth_roles_senators_committees.md
-```
-
-## Milestone 0 Warning
-Milestone 0 is documentation/planning only. Do not implement app features from Milestone 1 or later unless explicitly requested.

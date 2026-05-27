@@ -44,13 +44,25 @@ export interface CommitteeMembership {
   updatedAt: string;
 }
 
-export type BillMilestoneTwoStatus =
+export type BillStatus =
   | "Draft Submitted"
-  | "Under Chair/Pro Tempore Review"
+  | "Filed by Pro Tempore"
+  | "Under Chair Review"
   | "Rejected for Revision"
   | "Resubmitted"
   | "Accepted for First Reading"
-  | "First Reading Completed";
+  | "Scheduled for First Reading"
+  | "First Reading Completed"
+  | "Referred to Committee"
+  | "Committee Report Pending"
+  | "Committee Report Submitted"
+  | "Scheduled for Second Reading / Vote"
+  | "Live Vote Open"
+  | "Vote Closed"
+  | "Passed"
+  | "Failed"
+  | "Other Final Result"
+  | "Public Record Published";
 
 export interface Bill {
   id: string;
@@ -59,8 +71,11 @@ export interface Bill {
   billType: string;
   sponsorSenatorProfileId: string;
   assignedCommitteeId: string;
-  status: BillMilestoneTwoStatus;
+  status: BillStatus;
   currentRevisionId: string;
+  firstReadingMeetingId?: string | null;
+  secondReadingMeetingId?: string | null;
+  committeeReportId?: string | null;
   finalResult: string | null;
   createdAt: string;
   updatedAt: string;
@@ -82,8 +97,8 @@ export interface BillRevision {
 export interface BillStatusEvent {
   id: string;
   billId: string;
-  fromStatus: BillMilestoneTwoStatus | null;
-  toStatus: BillMilestoneTwoStatus;
+  fromStatus: BillStatus | null;
+  toStatus: BillStatus;
   actorUserId: string;
   reason: string;
   notes: string;
@@ -103,7 +118,7 @@ export interface AuditLog {
   metadata: Record<string, unknown>;
 }
 
-export type CommitteeReportStatus = "draft" | "submitted" | "attached" | "revised";
+export type CommitteeReportStatus = "draft" | "submitted" | "revised";
 
 export interface CommitteeReport {
   id: string;
@@ -116,7 +131,7 @@ export interface CommitteeReport {
   status: CommitteeReportStatus;
   submittedByUserId: string;
   submittedAt: string;
-  attachedToFirstReadingAt: string | null;
+  deliveredBeforeSecondReadingAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

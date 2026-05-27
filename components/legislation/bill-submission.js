@@ -12,9 +12,9 @@ export function renderBillSubmission({ user, senatorProfile }) {
       <div class="card-header">
         <div>
           <p class="eyebrow">Bill Draft Submission</p>
-          <h2 class="card-title">Submit Draft To Luis And Jackson</h2>
+          <h2 class="card-title">Submit Draft For Filing</h2>
           <p class="card-copy">
-            Submitted drafts are reviewed by Luis, Chair of Senate, and Jackson, Pro Tempore before being accepted for First Reading.
+            Submitted drafts are received and filed by Jackson, Pro Tempore. Luis, Chair of Senate, then decides whether the bill is accepted for First Reading or returned for revision.
           </p>
         </div>
       </div>
@@ -67,7 +67,7 @@ function renderSubmissionForm({ senatorProfile, committee }) {
         <textarea class="textarea" name="plainEnglishSummary" rows="4" required></textarea>
       </label>
       <label class="form-field form-field-wide">
-        <span class="field-label">Notes to Luis/Jackson</span>
+        <span class="field-label">Notes to Pro Tempore and Chair</span>
         <textarea class="textarea" name="notesToReviewers" rows="3"></textarea>
       </label>
       <div class="form-actions">

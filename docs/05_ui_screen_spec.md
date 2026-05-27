@@ -39,11 +39,11 @@ Empty states: No active legislation; no scheduled votes; committee not confirmed
 Error states: Failed to load dashboard data; missing profile.
 
 ## Bill Submission Form
-Purpose: Let an active senator submit a bill draft for Luis/Jackson review.
+Purpose: Let an active senator submit a bill draft for Pro Tempore filing and Chair review.
 
 Primary users: Senator.
 
-Visible data: Bill title, type, sponsor, co-sponsors, assigned committee, summary, draft document placeholder, notes for Luis/Jackson.
+Visible data: Bill title, type, sponsor, co-sponsors, assigned committee, summary, draft document placeholder, notes to the Pro Tempore and Chair.
 
 Allowed actions: Save draft if implemented later; submit to Luis and Jackson.
 
@@ -53,7 +53,7 @@ Empty states: No committees available; no active senator profile.
 
 Error states: Missing title, missing sponsor, missing assigned committee, missing summary, failed submission.
 
-Required copy: Submitted drafts are reviewed by Luis, Chair of Senate, and Jackson, Pro Tempore before being accepted for First Reading.
+Required copy: Submitted drafts are received and filed by Jackson, Pro Tempore. Luis, Chair of Senate, then decides whether the bill is accepted for First Reading or returned for revision.
 
 ## Bill Detail Page
 Purpose: Show the authoritative bill record and timeline.
@@ -62,24 +62,24 @@ Primary users: Senator, Committee Chair, Chair of Senate, Pro Tempore, Admin, Pu
 
 Visible data: Bill ID, title, sponsor, co-sponsors, committee, type, status, current revision, First Reading date, committee report, scheduled vote, final result, timeline.
 
-Allowed actions: Role-dependent review, resubmit, attach report, schedule vote, view public record.
+Allowed actions: Role-dependent filing, Chair review, resubmit, schedule First Reading, mark First Reading complete, refer to committee, submit committee report, schedule Second Reading/vote, view public-safe record.
 
-Permission rules: Private drafts and rejection notes are not public. Review controls only for Luis/Jackson/Admin.
+Permission rules: Private drafts and rejection notes are not public. Filing controls are Pro Tempore-only. Accept/reject controls are Chair-only in the MVP.
 
 Empty states: No committee report yet; no vote record yet.
 
 Error states: Bill not found; unauthorized private bill; inconsistent status.
 
-## Luis/Jackson Review Queue
-Purpose: Review submitted and resubmitted drafts.
+## Filing And Chair Review Queue
+Purpose: File submitted/resubmitted drafts and review filed bills for First Reading.
 
-Primary users: Luis, Chair of Senate; Jackson, Pro Tempore; Admin if delegated.
+Primary users: Jackson, Pro Tempore for filing; Luis, Chair of Senate for accept/reject; Admin only if delegated later.
 
 Visible data: Draft title, sponsor, committee, submitted date, current revision, notes to reviewers, prior rejection notes.
 
-Allowed actions: Accept for First Reading; reject for revision with notes.
+Allowed actions: File bill; accept for First Reading; reject for revision with notes.
 
-Permission rules: Only Luis/Jackson or explicitly delegated Admin may accept/reject.
+Permission rules: Only Pro Tempore can file. Only Chair of Senate can accept/reject.
 
 Empty states: No drafts awaiting review.
 
@@ -101,13 +101,13 @@ Empty states: No active legislation; no reports; no members listed.
 Error states: Committee not found; failed load.
 
 ## Committee Report Page
-Purpose: Create, view, and attach committee reports to bills.
+Purpose: Create and view committee reports required before Second Reading/vote scheduling.
 
 Primary users: Committee Chair, Chair of Senate, Pro Tempore, Admin. Exact edit permissions unresolved.
 
 Visible data: Bill, committee, report recommendation, report text, amendments summary, status, submitted by, submitted date.
 
-Allowed actions: Draft/report actions depending on final permission decision; attach to First Reading.
+Allowed actions: Submit committee report after Chair referral.
 
 Permission rules: Public can only see published/attached public-safe reports.
 
@@ -116,13 +116,13 @@ Empty states: No report created for bill.
 Error states: Missing recommendation; missing report text; unauthorized edit.
 
 ## Meeting Agenda Page
-Purpose: Organize First Readings, committee reports, scheduled votes, and new business.
+Purpose: Organize meeting agenda sections, First Readings, committee reports, and Second Reading/vote scheduling.
 
 Primary users: Senator, Chair of Senate, Pro Tempore, Admin, Public Viewer for public-safe agenda.
 
 Visible data: Meeting date/time/location, agenda sections, bill references, motion text, vote status.
 
-Allowed actions: Add/schedule items and open votes only for authorized roles in later milestones.
+Allowed actions: Schedule First Reading, mark First Reading complete, refer to committee, schedule Second Reading/vote after report submission. Opening votes is later.
 
 Permission rules: Public sees published agenda only. Admin controls are internal.
 

@@ -4,7 +4,7 @@
 ASG Senate Legislative Portal
 
 ## Purpose
-Build a clean, professional web application for ASG Senate at the University of Arkansas to track legislation, confirm committee membership, manage bill review, organize meeting agendas, run live votes, and publish public voting records.
+Build a clean, professional web application for ASG Senate at the University of Arkansas to track legislation, confirm committee membership, manage bill review, organize meeting agendas, prepare votes, run live votes in a later milestone, and publish public voting records after votes close.
 
 This is a governance operations tool, not a generic SaaS dashboard and not just a voting app.
 
@@ -31,27 +31,32 @@ Do not invent workflows that conflict with the documented ASG process.
 
 ## Required Legislative Workflow
 1. Senator submits a bill draft.
-2. Draft goes to Luis, Chair of Senate, and Jackson, Pro Tempore.
-3. Luis/Jackson accept or reject the draft.
+2. The Pro Tempore receives/files the bill.
+3. The Chair of Senate accepts or rejects the bill for First Reading.
 4. Rejected drafts return for revision with notes.
-5. Accepted drafts move to First Reading.
-6. First Reading includes the committee report.
-7. The next meeting schedules the vote.
-8. Live voting opens during the meeting.
-9. Senators vote Yes, No, Abstain, or Present.
-10. Vote results become public after the vote closes.
-11. Final result attaches to the bill record.
+5. Accepted bills are scheduled for First Reading.
+6. First Reading may be completed without a committee report.
+7. After First Reading, the Chair of Senate refers the bill to a standing committee.
+8. The committee reviews the legislation.
+9. The committee chair submits/delivers the committee report before Second Reading.
+10. The bill can only be scheduled for Second Reading/vote after the committee report is submitted.
+11. Live voting, vote totals, public pop-out, and roll-call records are later milestones.
 
 ## Required Status Machine
 Use the statuses in `/docs/02_asg_legislative_workflow.md`:
 
 - Draft Submitted
-- Under Chair/Pro Tempore Review
+- Filed by Pro Tempore
+- Under Chair Review
 - Rejected for Revision
 - Resubmitted
 - Accepted for First Reading
+- Scheduled for First Reading
 - First Reading Completed
-- Scheduled for Vote
+- Referred to Committee
+- Committee Report Pending
+- Committee Report Submitted
+- Scheduled for Second Reading / Vote
 - Live Vote Open
 - Vote Closed
 - Passed
@@ -78,7 +83,9 @@ The app must not say:
 For the MVP, senators may select their known assigned committee during onboarding. Admins must be able to correct it later.
 
 ## Live Voting Rule
-During an open vote:
+Live voting is out of scope until the live voting milestone.
+
+During an open vote in that later milestone:
 
 - Internal senator view shows vote buttons and live vote status.
 - Public pop-out view shows quorum, timer, vote status, and votes submitted.
@@ -135,9 +142,11 @@ Avoid:
 - App compiles if implementation code exists.
 - Type checks pass if configured.
 - Committee onboarding says `Confirm Assigned Committee`.
-- Bill review references Luis and Jackson.
-- Public vote totals are hidden while voting is open.
-- Closed vote shows final totals and public record.
+- Bill review represents Pro Tempore filing and Chair-only accept/reject.
+- First Reading no longer requires a committee report.
+- Committee report is required before Second Reading/vote scheduling.
+- Public vote totals are hidden while voting is open in later voting milestones.
+- Closed vote shows final totals and public record in later public-record milestones.
 - Bill status pipeline follows `/docs/02_asg_legislative_workflow.md`.
 - Sensitive actions create audit records or documented audit placeholders.
 - UI stays simple and professional.

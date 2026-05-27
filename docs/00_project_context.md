@@ -29,10 +29,10 @@ Confirms profile and assigned committee, submits legislation, reviews assigned c
 Oversees committee membership, committee legislation, and committee reports.
 
 ### Chair of Senate
-Luis reviews submitted bill drafts, accepts drafts for First Reading, returns drafts for revision with notes, and may manage meeting/vote operations depending on final ASG rules.
+Luis reviews filed bill drafts, accepts drafts for First Reading, returns drafts for revision with notes, refers bills to committee after First Reading, and schedules Second Reading/vote preparation.
 
 ### Pro Tempore
-Jackson reviews submitted bill drafts, accepts drafts for First Reading, returns drafts for revision with notes, and may help manage agenda or voting workflows depending on final ASG rules.
+Jackson receives/files submitted bill drafts and may view filing/review context. Jackson does not accept or reject bills for First Reading in the MVP.
 
 ### Admin
 Maintains records, corrects senator and committee data, manages sensitive administrative actions, and creates audit log entries for corrections.
@@ -44,15 +44,14 @@ Views public legislation, committee information, meeting information, closed vot
 The portal must connect the full legislative chain:
 
 1. A senator submits a draft.
-2. Luis and Jackson review it.
-3. Rejected drafts return privately for revision.
-4. Accepted drafts proceed to First Reading.
-5. First Reading includes the committee report.
-6. The next meeting schedules the vote.
-7. Live voting opens during the meeting.
-8. Votes remain private while the vote is open.
-9. Results become public after close.
-10. The final result attaches to the bill record.
+2. The Pro Tempore receives/files it.
+3. The Chair of Senate accepts it for First Reading or returns it for revision with notes.
+4. Accepted drafts are scheduled for First Reading.
+5. First Reading is completed without requiring a committee report.
+6. The Chair refers the bill to a standing committee after First Reading.
+7. The committee chair submits the committee report before Second Reading.
+8. The bill can be scheduled for Second Reading/vote only after the report is submitted.
+9. Live voting, public totals, and public roll-call records are later milestones.
 
 Each step should leave a clear record of status, actor, timestamp, and required notes where applicable.
 
@@ -69,11 +68,10 @@ Each step should leave a clear record of status, actor, timestamp, and required 
 The MVP should prove that ASG Senate can use one system to:
 
 - Confirm senators and their assigned committees without implying committee applications.
-- Submit bill drafts to Luis, Chair of Senate, and Jackson, Pro Tempore.
-- Accept or reject drafts with logged decisions.
-- Move accepted drafts into First Reading with committee reports.
-- Schedule votes for the next meeting.
-- Run live votes without revealing vote totals while voting is open.
-- Publish closed vote totals and public roll-call records.
-- Attach final results to the bill record.
+- Submit bill drafts for Pro Tempore filing and Chair review.
+- Accept or reject drafts with logged Chair decisions.
+- Move accepted drafts into First Reading without requiring committee reports.
+- Refer bills to committee after First Reading.
+- Submit committee reports before Second Reading.
+- Schedule Second Reading/vote with a pending vote-session shell only.
 - Maintain a defensible audit trail for sensitive actions.
