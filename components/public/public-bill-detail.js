@@ -20,7 +20,7 @@ export function renderPublicBillDetail({ billId } = {}) {
   }
 
   return `
-    <article class="card" data-testid="public-bill-detail" id="public-bill-detail" data-public-record-id="${record.id}">
+    <article class="card public-record-card" data-testid="public-bill-detail" id="public-bill-detail" data-public-record-id="${record.id}">
       <div class="card-header">
         <div>
           <p class="eyebrow">Public Record</p>
@@ -30,14 +30,28 @@ export function renderPublicBillDetail({ billId } = {}) {
         <span class="chip ${record.finalResult === "Passed" ? "chip-success" : "chip-danger"}">${record.finalResult}</span>
       </div>
 
+      <div class="public-record-bento">
+        <section class="result-summary-card">
+          <p class="eyebrow">Final Result</p>
+          <strong>${record.finalResult}</strong>
+          <span>${record.publicStatus}</span>
+        </section>
+        <section class="result-totals-card">
+          ${resultStat("Yes", record.voteTotals.yesCount, "success")}
+          ${resultStat("No", record.voteTotals.noCount, "danger")}
+          ${resultStat("Abstain", record.voteTotals.abstainCount, "")}
+          ${resultStat("Present", record.voteTotals.presentCount, "")}
+        </section>
+      </div>
+
       <dl class="details-grid">
-        ${detail("Public status", record.publicStatus)}
         ${detail("Published", formatDate(record.publishedAt))}
         ${detail("Closed", record.closedAt ? formatDate(record.closedAt) : "Not recorded")}
         ${detail("Vote reference", record.voteSessionId)}
+        ${detail("Quorum", record.voteTotals.quorumMet ? "Met" : "Not met")}
       </dl>
 
-      <section>
+      <section class="panel-card">
         <h3 class="section-title">Public Summary</h3>
         <p class="body-copy">${record.summary}</p>
       </section>
@@ -105,6 +119,15 @@ function detail(label, value) {
     <div class="detail">
       <dt>${label}</dt>
       <dd>${value}</dd>
+    </div>
+  `;
+}
+
+function resultStat(label, value, tone) {
+  return `
+    <div class="result-stat ${tone}">
+      <span>${label}</span>
+      <strong>${value}</strong>
     </div>
   `;
 }

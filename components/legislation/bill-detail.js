@@ -50,108 +50,125 @@ export function renderBillDetail({ user, selectedBillId }) {
   const rejectionEvents = timeline.filter((event) => event.toStatus === "Rejected for Revision");
 
   return `
-    <article class="card" data-testid="bill-detail" data-bill-id="${bill.id}">
-      <div class="card-header">
-        <div>
-          <p class="eyebrow">Bill Detail</p>
-          <h2 class="card-title">${bill.title}</h2>
-          <p class="card-copy">${bill.billNumber} - ${bill.billType}</p>
+    <article class="card bill-detail-card" data-testid="bill-detail" data-bill-id="${bill.id}">
+      <div class="bill-detail-hero">
+        <div class="breadcrumb-row">
+          <span>Legislation</span>
+          <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+          <strong>${bill.billNumber}</strong>
         </div>
-        <span class="chip ${statusChipClass(bill.status)}">${bill.status}</span>
+        <div class="bill-detail-title-row">
+          <div>
+            <p class="eyebrow">${bill.billType} Detail</p>
+            <h2 class="bill-detail-title">${bill.billNumber}: ${bill.title}</h2>
+            <p class="bill-detail-subtitle">${currentRevision?.plainEnglishSummary || "No summary provided."}</p>
+          </div>
+          <span class="chip ${statusChipClass(bill.status)}">${bill.status}</span>
+        </div>
+        <dl class="bill-meta-grid">
+          ${iconDetail("person", "Primary sponsor", sponsor ? `${sponsor.firstName} ${sponsor.lastName}` : "Unknown")}
+          ${iconDetail("groups", "Committee", committee?.name || "No committee")}
+          ${iconDetail("description", "Current revision", currentRevision ? `Revision ${currentRevision.revisionNumber}` : "No revision")}
+          ${iconDetail("calendar_today", "Last updated", formatDate(bill.updatedAt))}
+        </dl>
       </div>
 
-      <dl class="details-grid">
-        ${detail("Sponsor", sponsor ? `${sponsor.firstName} ${sponsor.lastName}` : "Unknown")}
-        ${detail("Committee", committee?.name || "No committee")}
-        ${detail("Current revision", currentRevision ? `Revision ${currentRevision.revisionNumber}` : "No revision")}
-        ${detail("Last updated", formatDate(bill.updatedAt))}
-      </dl>
+      <nav class="detail-tabs" aria-label="Bill detail sections">
+        <a href="#bill-overview">Overview</a>
+        <a href="#bill-document">Draft Document</a>
+        <a href="#bill-report">Committee Report</a>
+        <a href="#bill-timeline">Timeline</a>
+        <a href="#bill-vote">Vote Record</a>
+      </nav>
 
       <hr class="divider" />
 
-      <section>
-        <h3 class="section-title">Current Revision Summary</h3>
-        <p class="body-copy">${currentRevision?.plainEnglishSummary || "No summary provided."}</p>
-        ${detailBlock("Draft document", currentRevision?.documentUrl || "No document placeholder")}
-        ${
-          user.role !== "Public Viewer"
-            ? detailBlock("Notes to Pro Tempore and Chair", currentRevision?.notesToReviewers || "No notes provided.")
-            : ""
-        }
-      </section>
+      <div class="bill-detail-grid" id="bill-overview">
+        <div class="bill-detail-main">
+          <section class="panel-card">
+            <h3 class="section-title icon-title"><span class="material-symbols-outlined" aria-hidden="true">article</span>Current Revision Summary</h3>
+            <p class="body-copy">${currentRevision?.plainEnglishSummary || "No summary provided."}</p>
+            <div id="bill-document">
+              ${detailBlock("Draft document", currentRevision?.documentUrl || "No document placeholder")}
+            </div>
+            ${
+              user.role !== "Public Viewer"
+                ? detailBlock("Notes to Pro Tempore and Chair", currentRevision?.notesToReviewers || "No notes provided.")
+                : ""
+            }
+          </section>
 
-      ${
-        rejectionEvents.length && canViewRejectedNotes
-          ? `<section class="note" data-testid="rejection-notes">
-              <h3 class="section-title">Private Rejection Notes</h3>
-              ${rejectionEvents.map((event) => `<p>${event.notes}</p>`).join("")}
-            </section>`
-          : ""
-      }
+          ${
+            rejectionEvents.length && canViewRejectedNotes
+              ? `<section class="note" data-testid="rejection-notes">
+                  <h3 class="section-title">Private Rejection Notes</h3>
+                  ${rejectionEvents.map((event) => `<p>${event.notes}</p>`).join("")}
+                </section>`
+              : ""
+          }
 
-      ${
-        canCurrentUserAcceptRejectForFirstReading(user, bill)
-          ? renderReviewControls(bill)
-          : ""
-      }
+          ${
+            canCurrentUserAcceptRejectForFirstReading(user, bill)
+              ? renderReviewControls(bill)
+              : ""
+          }
 
-      ${
-        canCurrentUserResubmitBill(user, bill)
-          ? renderResubmissionForm(bill)
-          : ""
-      }
+          ${
+            canCurrentUserResubmitBill(user, bill)
+              ? renderResubmissionForm(bill)
+              : ""
+          }
 
-      <hr class="divider" />
+          <section class="panel-card" data-testid="bill-detail-report-section" id="bill-report">
+            <h3 class="section-title icon-title"><span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Committee Report</h3>
+            ${
+              committeeReport
+                ? renderReportSummary(committeeReport)
+                : `<div class="empty-state">No committee report has been attached yet.</div>`
+            }
+            ${
+              canCurrentUserCompleteFirstReading(user, bill)
+                ? `<div class="admin-panel" style="margin-top: 14px;" data-testid="bill-detail-first-reading-controls">
+                    <h3 class="section-title">First Reading Completion</h3>
+                    <p class="card-copy">First Reading may be completed after the bill is scheduled and read. A committee report is not required until before Second Reading/vote scheduling.</p>
+                    <div class="form-actions">
+                      <button class="primary-button" type="button" data-action="complete-first-reading" data-bill-id="${bill.id}">
+                        Complete First Reading
+                      </button>
+                      <p class="form-message" data-message="first-reading"></p>
+                    </div>
+                  </div>`
+                : ""
+            }
+          </section>
 
-      <section data-testid="bill-detail-report-section">
-        <h3 class="section-title">Committee Report</h3>
-        ${
-          committeeReport
-            ? renderReportSummary(committeeReport)
-            : `<div class="empty-state">No committee report has been attached yet.</div>`
-        }
-        ${
-          canCurrentUserCompleteFirstReading(user, bill)
-            ? `<div class="admin-panel" style="margin-top: 14px;" data-testid="bill-detail-first-reading-controls">
-                <h3 class="section-title">First Reading Completion</h3>
-                <p class="card-copy">First Reading may be completed after the bill is scheduled and read. A committee report is not required until before Second Reading/vote scheduling.</p>
-                <div class="form-actions">
-                  <button class="primary-button" type="button" data-action="complete-first-reading" data-bill-id="${bill.id}">
-                    Complete First Reading
-                  </button>
-                  <p class="form-message" data-message="first-reading"></p>
-                </div>
-              </div>`
-            : ""
-        }
-      </section>
+          <section class="panel-card" data-testid="bill-detail-vote-section" id="bill-vote">
+            <h3 class="section-title icon-title"><span class="material-symbols-outlined" aria-hidden="true">how_to_vote</span>Vote Session</h3>
+            ${voteSession ? renderVoteSummary(voteSession) : `<div class="empty-state">No vote session has been scheduled yet.</div>`}
+            ${renderPublicRecordPublishPanel({ user, bill, voteSession, publicRecord })}
+          </section>
+        </div>
 
-      <hr class="divider" />
-
-      <section data-testid="bill-detail-vote-section">
-        <h3 class="section-title">Vote Session</h3>
-        ${voteSession ? renderVoteSummary(voteSession) : `<div class="empty-state">No vote session has been scheduled yet.</div>`}
-        ${renderPublicRecordPublishPanel({ user, bill, voteSession, publicRecord })}
-      </section>
-
-      <hr class="divider" />
-
-      <section>
-        <h3 class="section-title">Timeline</h3>
-        <ol class="timeline">
-          ${timeline
-            .map(
-              (event) => `
-                <li>
-                  <strong>${event.toStatus}</strong>
-                  <span>${event.reason}</span>
-                  <small>${formatDate(event.createdAt)}</small>
-                </li>
-              `,
-            )
-            .join("")}
-        </ol>
-      </section>
+        <aside class="bill-detail-aside">
+          <section class="panel-card sticky-panel" id="bill-timeline">
+            <h3 class="section-title">Legislative Timeline</h3>
+            <ol class="visual-timeline">
+              ${timeline
+                .map(
+                  (event, index) => `
+                    <li class="${index === timeline.length - 1 ? "current" : ""}">
+                      <span class="timeline-dot" aria-hidden="true"></span>
+                      <strong>${event.toStatus}</strong>
+                      <span>${event.reason}</span>
+                      <small>${formatDate(event.createdAt)}</small>
+                    </li>
+                  `,
+                )
+                .join("")}
+            </ol>
+          </section>
+        </aside>
+      </div>
 
       <section>
         <h3 class="section-title">Revisions</h3>
@@ -327,6 +344,18 @@ function detail(label, value) {
     <div class="detail">
       <dt>${label}</dt>
       <dd>${value}</dd>
+    </div>
+  `;
+}
+
+function iconDetail(icon, label, value) {
+  return `
+    <div class="icon-detail">
+      <span class="material-symbols-outlined" aria-hidden="true">${icon}</span>
+      <div>
+        <dt>${label}</dt>
+        <dd>${value}</dd>
+      </div>
     </div>
   `;
 }

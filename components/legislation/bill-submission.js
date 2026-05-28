@@ -8,7 +8,7 @@ export function renderBillSubmission({ user, senatorProfile }) {
   const canSubmit = canSubmitBillDraft(user, senatorProfile);
 
   return `
-    <article class="card" data-testid="bill-submission">
+    <article class="card" id="bill-submission" data-testid="bill-submission">
       <div class="card-header">
         <div>
           <p class="eyebrow">Bill Draft Submission</p>

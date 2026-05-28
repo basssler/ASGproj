@@ -4,7 +4,7 @@ import { canConfirmOwnCommittee, canSubmitBillEventually, canVoteEventually } fr
 export function renderSenatorOnboarding({ user, senatorProfile, membership }) {
   if (!senatorProfile) {
     return `
-      <article class="card" data-testid="senator-onboarding">
+      <article class="card" id="senator-onboarding" data-testid="senator-onboarding">
         <div class="card-header">
           <div>
             <p class="eyebrow">Senator Onboarding</p>
@@ -22,7 +22,7 @@ export function renderSenatorOnboarding({ user, senatorProfile, membership }) {
   const submissionEligible = canSubmitBillEventually(user, senatorProfile);
 
   return `
-    <article class="card" data-testid="senator-onboarding">
+    <article class="card" id="senator-onboarding" data-testid="senator-onboarding">
       <div class="card-header">
         <div>
           <p class="eyebrow">Senator Onboarding</p>

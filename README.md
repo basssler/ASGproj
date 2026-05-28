@@ -2,14 +2,14 @@
 
 The ASG Senate Legislative Portal is a governance operations application for the University of Arkansas Associated Student Government Senate.
 
-It tracks legislation, committees, bill review, first readings, committee reports, meeting agendas, live vote operation, public vote display, and senator membership. It is not just a voting app.
+It tracks legislation, committees, bill review, first readings, committee reports, meeting agendas, live vote operation, public vote display, senator membership, public records, admin corrections, and audit history. It is not just a voting app.
 
 ## Current Build Status
-Milestone 6 is implemented as a lightweight frontend/mock-data workflow.
+Milestone 7 is implemented as a lightweight frontend/mock-data workflow, refactored into a page-based application structure using a client-side hash router.
 
-The repo includes mock/current-user support, centralized roles and permissions, senator profiles, active/inactive status, committee assignments, committee confirmation onboarding, a committee directory, bill draft submission, Pro Tempore filing, Chair-only accept/reject review, rejection notes, resubmission, First Reading scheduling/completion, committee referral, committee report submission, meeting agendas, Second Reading/vote scheduling, pending/open/closed vote sessions, senator vote casting, vote result calculation, public pop-out open/closed display, public bill record publication, searchable public archive/detail views, bill status events, and audit-log placeholders.
+The repo includes mock/current-user support, centralized roles and permissions, senator profiles, active/inactive status, committee assignments, committee confirmation onboarding, a committee directory, bill draft submission, Pro Tempore filing, Chair-only accept/reject review, rejection notes, resubmission, First Reading scheduling/completion, committee referral, committee report submission, meeting agendas, Second Reading/vote scheduling, pending/open/closed vote sessions, senator vote casting, vote result calculation, public pop-out open/closed display, public bill record publication, searchable public archive/detail views, Admin-only correction flows, workflow exception scanning, bill status events, and audit-log placeholders.
 
-No admin correction flow for closed votes or public records, backend integration, database, Supabase, production auth, or real-time infrastructure is included in Milestone 6.
+No backend integration, database, Supabase, production auth, UARK SSO, real-time infrastructure, full public-record editing, or full admin correction workflow is included in Milestone 7.
 
 ## Repo Structure
 ```txt
@@ -64,7 +64,13 @@ or:
 npm run validate
 ```
 
-The validation checks Milestone 1 committee/permission regressions, Milestone 2 filing and Chair review, Milestone 3 First Reading and committee referral, Milestone 4 meeting agenda / Second Reading vote scheduling, Milestone 5 live voting / public pop-out behavior, and Milestone 6 public record publication/archive behavior.
+You can also run the page-based routing validation script specifically:
+
+```bash
+node scripts/validate-page-architecture.js
+```
+
+The validation checks Milestone 1 committee/permission regressions, Milestone 2 filing and Chair review, Milestone 3 First Reading and committee referral, Milestone 4 meeting agenda / Second Reading vote scheduling, Milestone 5 live voting / public pop-out behavior, Milestone 6 public record publication/archive behavior, and Milestone 7 admin correction/audit hardening.
 
 To run a specific milestone validation:
 
@@ -75,6 +81,7 @@ npm run validate:milestone3
 npm run validate:milestone4
 npm run validate:milestone5
 npm run validate:milestone6
+npm run validate:milestone7
 ```
 
 ## Implementation Notes
@@ -93,8 +100,10 @@ The corrected procedure is:
 11. Public pop-out display hides vote totals and choices while open, then reveals final totals and roll-call after close.
 12. Authorized publication creates a PublicBillRecord, moves the bill to Public Record Published, and adds status/audit placeholders.
 13. Public archive and detail views show only published public-safe final records.
+14. Admin-only correction placeholders require reasons and append audit entries.
+15. Workflow exception scanning surfaces inconsistent mock states without silently fixing them.
 
-Milestone 6 uses local/mock state only. A page refresh resets in-browser actions back to the module defaults.
+Milestone 7 uses local/mock state only. A page refresh resets in-browser actions back to the module defaults.
 
 ## Source-Of-Truth Docs
 Read these before coding:

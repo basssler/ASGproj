@@ -8,7 +8,7 @@ export function renderLiveVotingControlPanel({ user, meeting }) {
   const canOperate = canCurrentUserViewInternalVoteControls(user);
 
   return `
-    <article class="card" data-testid="live-voting-control-panel">
+    <article class="card" id="live-voting" data-testid="live-voting-control-panel">
       <div class="card-header">
         <div>
           <p class="eyebrow">Milestone 5</p>

@@ -5,13 +5,19 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/serve-static.js",
-    "validate": "npm run validate:milestone1 && npm run validate:milestone2 && npm run validate:milestone3 && npm run validate:milestone4 && npm run validate:milestone5 && npm run validate:milestone6",
+    "api": "node api/server.js",
+    "validate": "npm run validate:milestone1 && npm run validate:milestone2 && npm run validate:milestone3 && npm run validate:milestone4 && npm run validate:milestone5 && npm run validate:milestone6 && npm run validate:milestone7 && npm run validate:api",
     "validate:milestone1": "node scripts/validate-milestone-1.js",
     "validate:milestone2": "node scripts/validate-milestone-2.js",
     "validate:milestone3": "node scripts/validate-milestone-3.js",
     "validate:milestone4": "node scripts/validate-milestone-4.js",
     "validate:milestone5": "node scripts/validate-milestone-5.js",
     "validate:milestone6": "node scripts/validate-milestone-6.js",
+    "validate:milestone7": "node scripts/validate-milestone-7.js",
+    "validate:api": "node --no-warnings scripts/validate-api-backend.js",
     "test": "npm run validate"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
   }
 }

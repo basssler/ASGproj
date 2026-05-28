@@ -16,7 +16,7 @@ export function renderSenatorVotingScreen({ user }) {
   ];
 
   return `
-    <article class="card" data-testid="senator-voting-screen">
+    <article class="card internal-voting-card" data-testid="senator-voting-screen">
       <div class="card-header">
         <div>
           <p class="eyebrow">Senator Voting</p>
@@ -76,11 +76,14 @@ function renderVoteSessionCard({ session, user }) {
         ${detail("Your vote", currentVote ? currentVote.choice : "Not submitted")}
         ${detail("Voting status", canVote ? "Active eligible senator" : blockedReason)}
       </dl>
-      <div class="form-actions" style="margin-top: 12px;">
+      <div class="vote-action-grid" style="margin-top: 12px;">
         ${["Yes", "No", "Abstain", "Present"]
           .map(
             (choice) =>
-              `<button class="${choice === "Yes" ? "primary-button" : "secondary-button"}" type="button" data-action="cast-vote" data-vote-session-id="${session.id}" data-choice="${choice}" ${canVote ? "" : "disabled"}>${choice}</button>`,
+              `<button class="vote-choice ${choice.toLowerCase()}" type="button" data-action="cast-vote" data-vote-session-id="${session.id}" data-choice="${choice}" ${canVote ? "" : "disabled"}>
+                <span class="material-symbols-outlined" aria-hidden="true">${choiceIcon(choice)}</span>
+                <strong>${choice}</strong>
+              </button>`,
           )
           .join("")}
       </div>
@@ -91,6 +94,13 @@ function renderVoteSessionCard({ session, user }) {
       }
     </section>
   `;
+}
+
+function choiceIcon(choice) {
+  if (choice === "Yes") return "thumb_up";
+  if (choice === "No") return "thumb_down";
+  if (choice === "Abstain") return "do_not_disturb";
+  return "front_hand";
 }
 
 function detail(label, value) {

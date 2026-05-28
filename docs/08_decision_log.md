@@ -59,6 +59,16 @@ Decision: Closing a vote calculates totals, creates status/audit placeholders, a
 
 Reason: Public archive/search and publication workflows remain Milestone 6.
 
+### 2026-05-27: Milestone 7 Corrections Are Audited Placeholders
+Decision: Admin correction flows in Milestone 7 require a correction reason and create append-only audit log entries. Closed vote and public record corrections are modeled as placeholders/flags rather than silent direct edits.
+
+Reason: The static prototype needs defensible correction intent and audit coverage before backend integration, while full immutable correction workflows remain a later production-hardening concern.
+
+### 2026-05-27: Milestone 7 Workflow Exceptions Are Surfaced, Not Auto-Fixed
+Decision: Workflow exception checks identify inconsistent bill, vote, and public record states for Admin review, but do not automatically repair records.
+
+Reason: Silent fixes would hide governance-sensitive assumptions. Admin review should choose an explicit audited correction path.
+
 ## Unresolved Decisions
 
 | Decision | Current MVP assumption | Risk if wrong | Recommended ASG confirmation source | Impacted files/features |
@@ -73,6 +83,8 @@ Reason: Public archive/search and publication workflows remain Milestone 6.
 | What vote thresholds apply to different motion types | Simple majority where Yes greater than No for MVP. | Some motions may require different thresholds. | ASG bylaws/procedure, Parliamentarian. | VoteSession, result calculation, QA. |
 | Whether live vote submitted-status should show senator names or only counts | Counts are always allowed; names may be shown only if ASG confirms. | Showing names could create pressure or violate expectations. | Chair of Senate, Pro Tempore, Parliamentarian. | Public pop-out, senator voting status, privacy tests. |
 | Whether public archive publishes immediately after vote close or after admin confirmation | MVP may publish after close; admin confirmation remains recommended before production. | Public could see uncertified or incorrect results. | Secretary, Chair of Senate, records policy. | Vote close flow, PublicBillRecord, archive, audit log. |
+| Whether Admin can directly correct published public record content | Milestone 7 only flags correction need and logs an audit placeholder. | Public records could be changed without a clear certification or correction policy. | Secretary, records policy, Chair of Senate. | PublicBillRecord, admin dashboard, audit log. |
+| Whether workflow exception warnings should block actions | Milestone 7 surfaces warnings without blocking unrelated actions. | Prototype may permit operations while another record is inconsistent. | Chair of Senate, Pro Tempore, Parliamentarian. | Workflow audit, admin dashboard, future backend guards. |
 
 ## Milestone 0 Conflict Notes
 

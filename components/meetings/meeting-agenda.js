@@ -8,34 +8,49 @@ import { findVoteSessionsByBillId } from "../../lib/mock/vote-sessions.js";
 import { canCurrentUserScheduleFirstReading, canCurrentUserScheduleSecondReadingVote, getReferralCommittees } from "../../lib/workflow.js";
 import { formatDate, statusChipClass } from "../legislation/legislation-tracker.js";
 
-export function renderMeetingAgenda({ user }) {
-  const meeting = meetings.find((item) => item.status === "Scheduled") || meetings[0];
+export function renderMeetingAgenda({ user, meetingId }) {
+  const meeting = meetingId ? (meetings.find((m) => m.id === meetingId) || meetings[0]) : (meetings.find((item) => item.status === "Scheduled") || meetings[0]);
   const agendaItems = findAgendaItemsByMeetingId(meeting.id);
 
   return `
-    <article class="card" data-testid="meeting-agenda">
-      <div class="card-header">
+    <article class="card agenda-card" id="meetings" data-testid="meeting-agenda">
+      <div class="agenda-hero">
         <div>
-          <p class="eyebrow">Meeting Agenda</p>
+          <div class="status-row">
+            <span class="chip chip-info">Session ${meeting.id.replace("meeting-", "")}</span>
+            <span class="chip ${meeting.agendaPublishedAt ? "chip-success" : "chip-warning"}">
+              ${meeting.agendaPublishedAt ? "Agenda Published" : "Draft Agenda"}
+            </span>
+          </div>
           <h2 class="card-title">${meeting.title}</h2>
           <p class="card-copy">${formatMeetingDate(meeting)} - ${meeting.location}</p>
         </div>
-        <span class="chip ${meeting.agendaPublishedAt ? "chip-success" : "chip-warning"}">
-          ${meeting.agendaPublishedAt ? "Agenda Published" : "Draft Agenda"}
-        </span>
+        <dl class="agenda-stats">
+          ${detail("Quorum required", `${meeting.quorumRequired} senators`)}
+          ${detail("Present count", meeting.senatorsPresentCount ? `${meeting.senatorsPresentCount} recorded` : "Not recorded")}
+        </dl>
       </div>
-
-      <dl class="details-grid">
-        ${detail("Quorum required", `${meeting.quorumRequired} senators`)}
-        ${detail("Present count", meeting.senatorsPresentCount ? `${meeting.senatorsPresentCount} recorded` : "Not recorded")}
-      </dl>
-
-      <div class="agenda-sections">
-        ${AGENDA_SECTIONS.map((section) => renderAgendaSection(section, agendaItems.filter((item) => item.section === section), meeting.id)).join("")}
-      </div>
-
-      <div class="note" style="margin-top: 14px;">
-        Milestone 5 opens and closes scheduled vote sessions from the internal live voting panel. Agenda vote totals stay hidden while a vote is open.
+      <div class="agenda-layout">
+        <div class="agenda-main">
+          ${AGENDA_SECTIONS.map((section) => renderAgendaSection(section, agendaItems.filter((item) => item.section === section), meeting.id)).join("")}
+        </div>
+        <aside class="agenda-sidebar">
+          <section class="admin-panel compact-session-controls">
+            <h3 class="section-title icon-title">
+              <span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
+              Session Controls
+            </h3>
+            <p class="card-copy">Roll call, timers, and live vote operation are managed on the Voting Control panel.</p>
+            <div style="margin-top: 10px;">
+              <a href="#/voting/control" class="primary-button compact-link">
+                Go to Voting Control
+              </a>
+            </div>
+          </section>
+          <section class="note">
+            Milestone 5 opens and closes scheduled vote sessions from the internal live voting panel. Agenda vote totals stay hidden while a vote is open.
+          </section>
+        </aside>
       </div>
     </article>
   `;
@@ -46,7 +61,10 @@ function renderAgendaSection(section, items) {
   const allItems = [...items, ...dynamicReportItems];
   return `
     <section class="agenda-section" data-agenda-section="${section}">
-      <h3 class="section-title">${section}</h3>
+      <h3 class="section-title icon-title">
+        <span class="material-symbols-outlined" aria-hidden="true">${agendaIcon(section)}</span>
+        ${section}
+      </h3>
       ${
         allItems.length
           ? `<div class="directory-list">${allItems.map(renderAgendaItem).join("")}</div>`
@@ -63,7 +81,7 @@ function renderAgendaItem(item) {
   const reportingChair = report ? findSenatorByUserId(report.submittedByUserId) : null;
   const voteShell = bill ? findVoteSessionsByBillId(bill.id).find((session) => session.agendaItemId === item.id) : null;
   return `
-    <div class="agenda-item">
+    <div class="agenda-item ${item.section === "Second Readings / Scheduled Votes" ? "scheduled-vote-item" : ""}">
       <div>
         <p class="eyebrow">${item.status}</p>
         <h4 class="committee-name">${bill ? bill.title : item.section}</h4>
@@ -88,6 +106,15 @@ function renderAgendaItem(item) {
       </div>
     </div>
   `;
+}
+
+function agendaIcon(section) {
+  if (section.includes("First")) return "menu_book";
+  if (section.includes("Committee")) return "forum";
+  if (section.includes("Second") || section.includes("Vote")) return "how_to_vote";
+  if (section.includes("New")) return "new_releases";
+  if (section.includes("Roll")) return "groups";
+  return "event_note";
 }
 
 export function renderMilestone4Controls({ user, selectedBill }) {

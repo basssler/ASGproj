@@ -21,8 +21,10 @@ export function renderCommitteeDirectory({ user }) {
     `;
   }
 
+  const selectedCommittee = committees.find((committee) => committee.isActive) || committees[0];
+
   return `
-    <article class="card" data-testid="committee-directory">
+    <article class="card" id="committees" data-testid="committee-directory">
       <div class="card-header">
         <div>
           <p class="eyebrow">Committee Directory</p>
@@ -32,14 +34,17 @@ export function renderCommitteeDirectory({ user }) {
           </p>
         </div>
       </div>
-      <div class="directory-list">
-        ${committees.map((committee) => renderCommitteeCard(committee, user)).join("")}
+      <div class="committee-directory-layout">
+        <div class="committee-grid">
+          ${committees.map((committee, index) => renderCommitteeCard(committee, user, index === 0)).join("")}
+        </div>
+        ${renderCommitteeDetailPanel(selectedCommittee, user)}
       </div>
     </article>
   `;
 }
 
-function renderCommitteeCard(committee, user) {
+function renderCommitteeCard(committee, user, isSelected = false) {
   const chair = committee.chairSenatorProfileId
     ? findSenatorById(committee.chairSenatorProfileId)
     : null;
@@ -59,10 +64,13 @@ function renderCommitteeCard(committee, user) {
     .filter(Boolean);
 
   return `
-    <section class="committee-card ${committee.isActive ? "" : "inactive"}" data-committee-id="${committee.id}">
+    <section class="committee-card committee-summary-card ${committee.isActive ? "" : "inactive"} ${isSelected ? "selected" : ""}" data-committee-id="${committee.id}">
       <div class="committee-topline">
         <div>
-          <h3 class="committee-name">${committee.name}</h3>
+          <h3 class="committee-name icon-title">
+            <span class="material-symbols-outlined" aria-hidden="true">${committeeIcon(committee.name)}</span>
+            ${committee.name}
+          </h3>
           <p class="committee-description">${committee.description}</p>
         </div>
         <span class="chip ${committee.isActive ? "chip-success" : "chip-warning"}">
@@ -113,6 +121,86 @@ function renderCommitteeCard(committee, user) {
       }
     </section>
   `;
+}
+
+function renderCommitteeDetailPanel(committee, user) {
+  const chair = committee.chairSenatorProfileId
+    ? findSenatorById(committee.chairSenatorProfileId)
+    : null;
+  const memberships = findMembershipsByCommitteeId(committee.id);
+  const reports = findCommitteeReportsByCommitteeId(committee.id);
+  const members = memberships
+    .map((membership) => {
+      const senator = findSenatorById(membership.senatorProfileId);
+      return senator ? { senator, membership } : null;
+    })
+    .filter(Boolean);
+
+  return `
+    <aside class="committee-detail-panel">
+      <div class="committee-detail-header">
+        <div class="committee-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">${committeeIcon(committee.name)}</span>
+        </div>
+        <div>
+          <h3>${committee.name}</h3>
+          <p>${committee.isActive ? "Standing Committee" : "Inactive Committee"}</p>
+        </div>
+      </div>
+      <p class="body-copy">${committee.description}</p>
+      <dl class="details-grid">
+        ${detail("Chair", chair ? `${chair.firstName} ${chair.lastName}` : "No chair on file")}
+        ${detail("Meeting time", committee.meetingTime)}
+      </dl>
+      <section>
+        <h4 class="section-title">Roster</h4>
+        ${
+          members.length
+            ? `<ul class="roster-list">
+                ${members
+                  .map(
+                    ({ senator, membership }) => `
+                      <li>
+                        <span class="avatar">${senator.firstName[0]}${senator.lastName[0]}</span>
+                        <span>
+                          <strong>${senator.firstName} ${senator.lastName}</strong>
+                          <small>${membership.committeeRole}${senator.activeStatus === "inactive" ? " - inactive" : ""}</small>
+                        </span>
+                      </li>
+                    `,
+                  )
+                  .join("")}
+              </ul>`
+            : `<div class="empty-state">No members are currently listed for this committee.</div>`
+        }
+      </section>
+      <section>
+        <h4 class="section-title">Committee Reports</h4>
+        ${
+          reports.length
+            ? `<div class="mini-list">
+                ${reports
+                  .map((report) => `<div><strong>${report.reportTitle}</strong><span>${report.recommendation} - ${report.status}</span></div>`)
+                  .join("")}
+              </div>`
+            : `<div class="empty-state">No reports are currently listed for this committee.</div>`
+        }
+      </section>
+      ${
+        canSeeAdminControls(user)
+          ? `<div class="admin-panel">Admin correction placeholder: membership correction requires an audited flow.</div>`
+          : ""
+      }
+    </aside>
+  `;
+}
+
+function committeeIcon(name) {
+  if (name.includes("Academic")) return "school";
+  if (name.includes("Finance")) return "account_balance";
+  if (name.includes("Rules")) return "gavel";
+  if (name.includes("Outreach")) return "campaign";
+  return "groups";
 }
 
 function detail(label, value) {
