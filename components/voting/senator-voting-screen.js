@@ -6,6 +6,7 @@ import {
   getVoteSessionsByStatus,
   getVotingBlockedReason,
 } from "../../lib/voting.js";
+import { escapeHtml } from "../../lib/html.js";
 
 export function renderSenatorVotingScreen({ user }) {
   const groupedSessions = getVoteSessionsByStatus();
@@ -20,8 +21,8 @@ export function renderSenatorVotingScreen({ user }) {
       <div class="card-header">
         <div>
           <p class="eyebrow">Senator Voting</p>
-          <h2 class="card-title">Vote Sessions</h2>
-          <p class="card-copy">Each open vote is evaluated against the selected user's own senator profile.</p>
+          <h1 class="card-title">Vote Sessions</h1>
+          <p class="card-copy">Each ballot is tied to the signed-in Senator. The Chair of Senate may vote only to break or cause a tie, except by secret ballot.</p>
         </div>
       </div>
       ${
@@ -59,15 +60,15 @@ function renderVoteSessionCard({ session, user }) {
   const currentVote = senatorProfile ? getCurrentVoteForSenator(session.id, senatorProfile.id) : null;
 
   return `
-    <section class="committee-card" data-testid="senator-vote-session-card" data-vote-session-id="${session.id}" data-vote-session-status="${session.status}">
+    <section class="committee-card" data-testid="senator-vote-session-card" data-vote-session-id="${escapeHtml(session.id)}" data-vote-session-status="${escapeHtml(session.status)}">
       <div class="committee-topline">
         <div>
-          <h4 class="committee-name">${context?.bill?.title || session.billId}</h4>
-          <p class="committee-description">${context?.bill?.billNumber || session.billId} - ${context?.report?.recommendation || "No recommendation"}</p>
+          <h4 class="committee-name">${escapeHtml(context?.bill?.title || session.billId)}</h4>
+          <p class="committee-description">${escapeHtml(context?.bill?.billNumber || session.billId)} · ${escapeHtml(context?.report?.recommendation || "No recommendation")}</p>
         </div>
         <span class="chip ${session.status === "Open" ? "chip-info" : session.status === "Closed" ? "chip-success" : "chip-warning"}">${session.status}</span>
       </div>
-      <p class="body-copy"><strong>Motion:</strong> ${session.motionText}</p>
+      <p class="body-copy"><strong>Motion:</strong> ${escapeHtml(session.motionText)}</p>
       <dl class="details-grid">
         ${detail("Bill revision", context?.revision ? `Revision ${context.revision.revisionNumber}` : session.billRevisionId)}
         ${detail("Quorum", `${context?.quorum.participatingCount || 0} submitted / ${context?.quorum.quorumRequired || session.quorumRequired} required`)}
@@ -89,8 +90,8 @@ function renderVoteSessionCard({ session, user }) {
       </div>
       ${
         canVote
-          ? `<p class="card-copy" style="margin-top: 12px;">Vote changes are allowed while this vote remains open for this MVP.</p>`
-          : `<div class="note" style="margin-top: 12px;">${blockedReason}</div>`
+          ? `<p class="card-copy" style="margin-top: 12px;">You may change your selection while the vote remains open. The final choice is locked when the Chair closes the vote.</p>`
+          : `<div class="note" style="margin-top: 12px;">${escapeHtml(blockedReason)}</div>`
       }
     </section>
   `;
@@ -106,8 +107,8 @@ function choiceIcon(choice) {
 function detail(label, value) {
   return `
     <div class="detail">
-      <dt>${label}</dt>
-      <dd>${value}</dd>
+      <dt>${escapeHtml(label)}</dt>
+      <dd>${escapeHtml(value)}</dd>
     </div>
   `;
 }

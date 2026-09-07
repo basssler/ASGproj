@@ -2,6 +2,9 @@ import { committees } from "../../lib/mock/committees.js";
 import { findCommitteeReportsByCommitteeId } from "../../lib/mock/committee-reports.js";
 import { findMembershipsByCommitteeId } from "../../lib/mock/committee-memberships.js";
 import { findSenatorById } from "../../lib/mock/senators.js";
+import { bills } from "../../lib/mock/bills.js";
+import { escapeHtml } from "../../lib/html.js";
+import { hasActiveCommitteeReferral } from "../../lib/workflow.js";
 import {
   canSeeAdminControls,
   canViewCommitteeDirectory,
@@ -15,8 +18,8 @@ export function renderCommitteeDirectory({ user }) {
   if (!canViewInternal && !canViewPublic) {
     return `
       <article class="card">
-        <h2 class="card-title">Committee Directory</h2>
-        <p class="card-copy">Committee directory access is not available for this example user.</p>
+        <h1 class="card-title">Committee Directory</h1>
+        <p class="card-copy">Committee directory access is not available for the current role.</p>
       </article>
     `;
   }
@@ -30,7 +33,7 @@ export function renderCommitteeDirectory({ user }) {
           <p class="eyebrow">Committee Directory</p>
           <h2 class="card-title">Standing Committee Assignments</h2>
           <p class="card-copy">
-            Committees show chairs, members, active legislation placeholders, and committee report counts.
+            Review standing committee leadership, confirmed membership, referred legislation, and submitted reports.
           </p>
         </div>
       </div>
@@ -50,6 +53,9 @@ function renderCommitteeCard(committee, user, isSelected = false) {
     : null;
   const memberships = findMembershipsByCommitteeId(committee.id);
   const reportCount = findCommitteeReportsByCommitteeId(committee.id).length;
+  const activeLegislationCount = bills.filter(
+    (bill) => hasActiveCommitteeReferral(bill) && bill.assignedCommitteeId === committee.id && !["Passed", "Failed", "Other Final Result", "Public Record Published"].includes(bill.status),
+  ).length;
   const members = memberships
     .map((membership) => {
       const senator = findSenatorById(membership.senatorProfileId);
@@ -64,14 +70,14 @@ function renderCommitteeCard(committee, user, isSelected = false) {
     .filter(Boolean);
 
   return `
-    <section class="committee-card committee-summary-card ${committee.isActive ? "" : "inactive"} ${isSelected ? "selected" : ""}" data-committee-id="${committee.id}">
+    <section class="committee-card committee-summary-card ${committee.isActive ? "" : "inactive"} ${isSelected ? "selected" : ""}" data-committee-id="${escapeHtml(committee.id)}">
       <div class="committee-topline">
         <div>
           <h3 class="committee-name icon-title">
             <span class="material-symbols-outlined" aria-hidden="true">${committeeIcon(committee.name)}</span>
-            ${committee.name}
+            ${escapeHtml(committee.name)}
           </h3>
-          <p class="committee-description">${committee.description}</p>
+          <p class="committee-description">${escapeHtml(committee.description)}</p>
         </div>
         <span class="chip ${committee.isActive ? "chip-success" : "chip-warning"}">
           ${committee.isActive ? "Active" : "Inactive"}
@@ -83,9 +89,9 @@ function renderCommitteeCard(committee, user, isSelected = false) {
         ${detail("Meeting time", committee.meetingTime)}
       </dl>
 
-      <div class="metrics" aria-label="${committee.name} placeholder counts">
+        <div class="metrics" aria-label="${escapeHtml(committee.name)} activity counts">
         <div class="metric">
-          <span class="metric-value">${committee.activeLegislationCount}</span>
+          <span class="metric-value">${activeLegislationCount}</span>
           <span class="metric-label">Active legislation</span>
         </div>
         <div class="metric">
@@ -102,7 +108,7 @@ function renderCommitteeCard(committee, user, isSelected = false) {
                 .map(
                   (member) => `
                     <li>
-                      ${member.name}${member.role === "chair" ? " - Chair" : ""}
+                      ${escapeHtml(member.name)}${member.role === "chair" ? " · Chair" : ""}
                       ${member.activeStatus === "inactive" ? " - Inactive" : ""}
                     </li>
                   `,
@@ -115,7 +121,7 @@ function renderCommitteeCard(committee, user, isSelected = false) {
       ${
         canSeeAdminControls(user)
           ? `<div class="admin-panel" style="margin-top: 14px;" data-testid="admin-committee-placeholder">
-              Admin correction placeholder: membership correction requires an audited flow in a later milestone.
+              Committee assignment corrections are available from the audited Admin Dashboard.
             </div>`
           : ""
       }
@@ -143,11 +149,11 @@ function renderCommitteeDetailPanel(committee, user) {
           <span class="material-symbols-outlined" aria-hidden="true">${committeeIcon(committee.name)}</span>
         </div>
         <div>
-          <h3>${committee.name}</h3>
+          <h3>${escapeHtml(committee.name)}</h3>
           <p>${committee.isActive ? "Standing Committee" : "Inactive Committee"}</p>
         </div>
       </div>
-      <p class="body-copy">${committee.description}</p>
+      <p class="body-copy">${escapeHtml(committee.description)}</p>
       <dl class="details-grid">
         ${detail("Chair", chair ? `${chair.firstName} ${chair.lastName}` : "No chair on file")}
         ${detail("Meeting time", committee.meetingTime)}
@@ -163,8 +169,8 @@ function renderCommitteeDetailPanel(committee, user) {
                       <li>
                         <span class="avatar">${senator.firstName[0]}${senator.lastName[0]}</span>
                         <span>
-                          <strong>${senator.firstName} ${senator.lastName}</strong>
-                          <small>${membership.committeeRole}${senator.activeStatus === "inactive" ? " - inactive" : ""}</small>
+                          <strong>${escapeHtml(`${senator.firstName} ${senator.lastName}`)}</strong>
+                          <small>${escapeHtml(membership.committeeRole)}${senator.activeStatus === "inactive" ? " · inactive" : ""}</small>
                         </span>
                       </li>
                     `,
@@ -180,7 +186,7 @@ function renderCommitteeDetailPanel(committee, user) {
           reports.length
             ? `<div class="mini-list">
                 ${reports
-                  .map((report) => `<div><strong>${report.reportTitle}</strong><span>${report.recommendation} - ${report.status}</span></div>`)
+                  .map((report) => `<div><strong>${escapeHtml(report.reportTitle)}</strong><span>${escapeHtml(report.recommendation)} · ${escapeHtml(report.status)}</span></div>`)
                   .join("")}
               </div>`
             : `<div class="empty-state">No reports are currently listed for this committee.</div>`
@@ -188,7 +194,7 @@ function renderCommitteeDetailPanel(committee, user) {
       </section>
       ${
         canSeeAdminControls(user)
-          ? `<div class="admin-panel">Admin correction placeholder: membership correction requires an audited flow.</div>`
+          ? `<div class="admin-panel">Committee assignment corrections are available from the audited Admin Dashboard.</div>`
           : ""
       }
     </aside>
@@ -197,17 +203,19 @@ function renderCommitteeDetailPanel(committee, user) {
 
 function committeeIcon(name) {
   if (name.includes("Academic")) return "school";
-  if (name.includes("Finance")) return "account_balance";
-  if (name.includes("Rules")) return "gavel";
-  if (name.includes("Outreach")) return "campaign";
+  if (name.includes("Appropriations")) return "account_balance";
+  if (name.includes("Ethics") || name.includes("Internal")) return "gavel";
+  if (name.includes("Programming")) return "campaign";
+  if (name.includes("Infrastructure")) return "domain";
+  if (name.includes("Research")) return "science";
   return "groups";
 }
 
 function detail(label, value) {
   return `
     <div class="detail">
-      <dt>${label}</dt>
-      <dd>${value}</dd>
+      <dt>${escapeHtml(label)}</dt>
+      <dd>${escapeHtml(value)}</dd>
     </div>
   `;
 }

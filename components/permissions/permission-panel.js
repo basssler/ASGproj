@@ -23,8 +23,8 @@ export function renderPermissionPanel({ user, senatorProfile, membership }) {
     ["Internal committee directory", canViewCommitteeDirectory(user)],
     ["Public committee directory", canViewPublicCommitteeDirectory(user)],
     ["Admin controls", canSeeAdminControls(user)],
-    ["Voting eligible placeholder", canVoteEventually(user, senatorProfile)],
-    ["Bill submission placeholder", canSubmitBillEventually(user, senatorProfile)],
+    ["Voting eligible", canVoteEventually(user, senatorProfile)],
+    ["Bill submission eligible", canSubmitBillEventually(user, senatorProfile)],
   ];
 
   return `
@@ -34,7 +34,7 @@ export function renderPermissionPanel({ user, senatorProfile, membership }) {
           <p class="eyebrow">Permission Foundation</p>
           <h2 class="card-title">Current User Access</h2>
           <p class="card-copy">
-            Centralized helpers drive this display and can be reused by later workflow milestones.
+            Access reflects the selected preview identity, active Senator status, and assigned Senate role.
           </p>
         </div>
       </div>

@@ -8,6 +8,7 @@ import { senators } from "../../lib/mock/senators.js";
 import { voteSessions } from "../../lib/mock/vote-sessions.js";
 import { canSeeAdminControls } from "../../lib/permissions.js";
 import { getWorkflowExceptions } from "../../lib/workflow-audit.js";
+import { escapeHtml } from "../../lib/html.js";
 import { renderAuditLogPanel } from "./audit-log-panel.js";
 import { renderWorkflowExceptionsPanel } from "./workflow-exceptions-panel.js";
 import { formatDate } from "../legislation/legislation-tracker.js";
@@ -26,8 +27,8 @@ export function renderAdminDashboard({ user }) {
     <article class="card" data-testid="admin-dashboard" id="admin-dashboard">
       <div class="card-header">
         <div>
-          <p class="eyebrow">Milestone 7</p>
-          <h2 class="card-title">Admin Controls, Audit Log, And Hardening</h2>
+          <p class="eyebrow">Administrative Oversight</p>
+          <h1 class="card-title">Administrative Oversight</h1>
           <p class="card-copy">Correction actions require a reason and create append-only audit entries.</p>
         </div>
         <span class="chip chip-success">Admin Only</span>
@@ -45,7 +46,7 @@ export function renderAdminDashboard({ user }) {
         <div>
           <p class="eyebrow">Correction Shortcuts</p>
           <h2 class="card-title">Audited Correction Flows</h2>
-          <p class="card-copy">Use these placeholders to model correction intent before backend integration.</p>
+          <p class="card-copy">Every correction requires a reason and creates an audit entry.</p>
         </div>
       </div>
       <div class="directory-list">
@@ -93,7 +94,7 @@ export function renderAdminDashboard({ user }) {
         ${detail("Published public records", `${publicBillRecords.length} records`)}
       </div>
       <div class="directory-list" style="margin-top: 12px;">
-        ${closedVotes.map((session) => `<div class="note">${session.id}: ${session.finalResult || "Result missing"} closed ${session.closedAt ? formatDate(session.closedAt) : "without close time"}</div>`).join("") || `<div class="empty-state">No closed vote records yet.</div>`}
+        ${closedVotes.map((session) => `<div class="note">${escapeHtml(session.id)}: ${escapeHtml(session.finalResult || "Result missing")} closed ${escapeHtml(session.closedAt ? formatDate(session.closedAt) : "without close time")}</div>`).join("") || `<div class="empty-state">No closed vote records yet.</div>`}
       </div>
     </article>
 
@@ -104,8 +105,8 @@ export function renderAdminDashboard({ user }) {
       <div class="card-header">
         <div>
           <p class="eyebrow">Readiness Exports</p>
-          <h2 class="card-title">Static JSON Export Placeholders</h2>
-          <p class="card-copy">These previews confirm export payloads without adding a backend.</p>
+          <h2 class="card-title">Record Export Preview</h2>
+          <p class="card-copy">Review payload readiness before server-backed exports are connected.</p>
         </div>
       </div>
       <dl class="details-grid">
@@ -125,15 +126,15 @@ function renderSenatorStatusCorrection() {
       <label class="form-field">
         <span class="field-label">Active status</span>
         <select class="select" name="activeStatus">
-          <option value="active">active</option>
-          <option value="inactive">inactive</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
         </select>
       </label>
       <label class="form-field">
         <span class="field-label">Voting eligible</span>
         <select class="select" name="votingEligible">
-          <option value="true">true</option>
-          <option value="false">false</option>
+          <option value="true">Yes</option>
+          <option value="false">No</option>
         </select>
       </label>
       ${reasonField()}
@@ -169,7 +170,7 @@ function renderBillMetadataCorrection() {
         <span class="field-label">Status</span>
         <select class="select" name="status">
           <option value="">Keep current status</option>
-          ${BILL_STATUSES.map((status) => `<option value="${status}">${status}</option>`).join("")}
+          ${BILL_STATUSES.map((status) => `<option value="${escapeHtml(status)}">${escapeHtml(status)}</option>`).join("")}
         </select>
       </label>
       ${reasonField()}
@@ -181,11 +182,11 @@ function renderBillMetadataCorrection() {
 function renderClosedVoteCorrection(closedVotes) {
   return `
     <form class="admin-panel form-grid" data-form="admin-closed-vote-correction" data-testid="closed-vote-correction-form">
-      <h3 class="section-title form-field-wide">Closed Vote Correction Placeholder</h3>
+        <h3 class="section-title form-field-wide">Closed Vote Correction Request</h3>
       <label class="form-field">
         <span class="field-label">Closed vote</span>
         <select class="select" name="voteSessionId">
-          ${closedVotes.map((session) => `<option value="${session.id}">${session.id} - ${session.finalResult || "Result missing"}</option>`).join("")}
+          ${closedVotes.map((session) => `<option value="${escapeHtml(session.id)}">${escapeHtml(session.id)} - ${escapeHtml(session.finalResult || "Result missing")}</option>`).join("")}
         </select>
       </label>
       <label class="form-field">
@@ -203,7 +204,7 @@ function renderClosedVoteCorrection(closedVotes) {
         <input class="input" name="correctedValue" type="text" required />
       </label>
       ${reasonField()}
-      ${submitRow("Create Vote Correction Placeholder", "admin-closed-vote")}
+        ${submitRow("Record Vote Correction Request", "admin-closed-vote")}
     </form>
   `;
 }
@@ -211,11 +212,11 @@ function renderClosedVoteCorrection(closedVotes) {
 function renderPublicRecordCorrection() {
   return `
     <form class="admin-panel form-grid" data-form="admin-public-record-correction" data-testid="public-record-correction-form">
-      <h3 class="section-title form-field-wide">Public Record Correction Placeholder</h3>
+        <h3 class="section-title form-field-wide">Public Record Correction Request</h3>
       <label class="form-field">
         <span class="field-label">Public record</span>
         <select class="select" name="publicRecordId">
-          ${publicBillRecords.map((record) => `<option value="${record.id}">${record.id} - ${record.finalResult}</option>`).join("")}
+          ${publicBillRecords.map((record) => `<option value="${escapeHtml(record.id)}">${escapeHtml(record.id)} - ${escapeHtml(record.finalResult)}</option>`).join("")}
         </select>
       </label>
       ${reasonField()}
@@ -227,10 +228,10 @@ function renderPublicRecordCorrection() {
 function senatorSelect(name, label = "Senator", includeKeepOption = false) {
   return `
     <label class="form-field">
-      <span class="field-label">${label}</span>
-      <select class="select" name="${name}">
-        ${includeKeepOption ? `<option value="">Keep current ${label.toLowerCase()}</option>` : ""}
-        ${senators.map((senator) => `<option value="${senator.id}">${senator.firstName} ${senator.lastName}</option>`).join("")}
+      <span class="field-label">${escapeHtml(label)}</span>
+      <select class="select" name="${escapeHtml(name)}">
+        ${includeKeepOption ? `<option value="">Keep current ${escapeHtml(label.toLowerCase())}</option>` : ""}
+        ${senators.map((senator) => `<option value="${escapeHtml(senator.id)}">${escapeHtml(senator.firstName)} ${escapeHtml(senator.lastName)}</option>`).join("")}
       </select>
     </label>
   `;
@@ -239,10 +240,10 @@ function senatorSelect(name, label = "Senator", includeKeepOption = false) {
 function committeeSelect(name, label = "Committee", includeKeepOption = false) {
   return `
     <label class="form-field">
-      <span class="field-label">${label}</span>
-      <select class="select" name="${name}">
-        ${includeKeepOption ? `<option value="">Keep current ${label.toLowerCase()}</option>` : ""}
-        ${getActiveCommittees().map((committee) => `<option value="${committee.id}">${committee.name}</option>`).join("")}
+      <span class="field-label">${escapeHtml(label)}</span>
+      <select class="select" name="${escapeHtml(name)}">
+        ${includeKeepOption ? `<option value="">Keep current ${escapeHtml(label.toLowerCase())}</option>` : ""}
+        ${getActiveCommittees().map((committee) => `<option value="${escapeHtml(committee.id)}">${escapeHtml(committee.name)}</option>`).join("")}
       </select>
     </label>
   `;
@@ -252,8 +253,8 @@ function billSelect(name) {
   return `
     <label class="form-field">
       <span class="field-label">Bill</span>
-      <select class="select" name="${name}">
-        ${bills.map((bill) => `<option value="${bill.id}">${bill.billNumber} - ${bill.title}</option>`).join("")}
+      <select class="select" name="${escapeHtml(name)}">
+        ${bills.map((bill) => `<option value="${escapeHtml(bill.id)}">${escapeHtml(bill.billNumber || "Number pending")} - ${escapeHtml(bill.title)}</option>`).join("")}
       </select>
     </label>
   `;
@@ -271,8 +272,8 @@ function reasonField() {
 function submitRow(label, messageKey) {
   return `
     <div class="form-actions">
-      <button class="primary-button" type="submit">${label}</button>
-      <p class="form-message" data-message="${messageKey}"></p>
+      <button class="primary-button" type="submit">${escapeHtml(label)}</button>
+      <p class="form-message" data-message="${escapeHtml(messageKey)}"></p>
     </div>
   `;
 }
@@ -282,10 +283,10 @@ function renderSenatorRow(senator) {
   const committee = getActiveCommittees().find((item) => item.id === membership?.committeeId);
   return `
     <tr>
-      <td>${senator.firstName} ${senator.lastName}</td>
-      <td>${senator.activeStatus}</td>
+      <td>${escapeHtml(senator.firstName)} ${escapeHtml(senator.lastName)}</td>
+      <td>${escapeHtml(senator.activeStatus)}</td>
       <td>${senator.votingEligible ? "Yes" : "No"}</td>
-      <td>${committee?.name || "No committee"}</td>
+      <td>${escapeHtml(committee?.name || "No committee")}</td>
     </tr>
   `;
 }
@@ -293,8 +294,8 @@ function renderSenatorRow(senator) {
 function metric(value, label) {
   return `
     <div class="metric">
-      <span class="metric-value">${value}</span>
-      <span class="metric-label">${label}</span>
+      <span class="metric-value">${escapeHtml(value)}</span>
+      <span class="metric-label">${escapeHtml(label)}</span>
     </div>
   `;
 }
@@ -302,8 +303,8 @@ function metric(value, label) {
 function detail(label, value) {
   return `
     <div class="detail">
-      <dt>${label}</dt>
-      <dd>${value}</dd>
+      <dt>${escapeHtml(label)}</dt>
+      <dd>${escapeHtml(value)}</dd>
     </div>
   `;
 }

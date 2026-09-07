@@ -14,6 +14,7 @@ import {
   acceptBillForFirstReadingByChair,
   canCurrentUserAcceptRejectForFirstReading,
   createBillDraft,
+  deferBillByChair,
   fileBillByProTempore,
   getReviewQueueBills,
   rejectBillForRevisionByChair,
@@ -79,15 +80,20 @@ const submitResult = createBillDraft({
   senatorProfile,
   title: "Validation Student Services Bill",
   billType: "Bill",
-  assignedCommitteeId: senatorMembership.committeeId,
+  sponsorSenatorProfileId: "senator-amara",
   plainEnglishSummary: "Creates a validation draft for Milestone 2 testing.",
-  documentUrl: "Validation document placeholder",
+  documentUrl: "https://example.edu/validation-draft",
+  citationsConfirmed: true,
+  undergraduateScopeConfirmed: true,
+  submissionMethod: "Online platform",
   notesToReviewers: "Validation note for the Pro Tempore and Chair.",
 });
 
 assert(submitResult.ok, "Active senator should be able to submit a bill draft.");
 assert(bills.length === startingBillCount + 1, "Submission should create a bill.");
 assert(submitResult.bill.status === "Draft Submitted", "Submitted bill should remain Draft Submitted until Pro Tempore filing.");
+assert(submitResult.bill.billNumber === null, "Submitted draft should not receive a bill number before Chair acceptance.");
+assert(submitResult.bill.assignedCommitteeId === null, "Submitted draft should not be referred to committee before First Reading.");
 
 const inactiveSubmit = createBillDraft({
   user: inactiveUser,
@@ -126,8 +132,8 @@ assert(fileEvents.some((event) => event.toStatus === "Filed by Pro Tempore"), "F
 assert(fileEvents.some((event) => event.toStatus === "Under Chair Review"), "Filing should route bill to Under Chair Review.");
 
 assert(
-  getReviewQueueBills().every((bill) => ["Draft Submitted", "Resubmitted", "Under Chair Review"].includes(bill.status)),
-  "Review queue should include only submitted, resubmitted, or Chair-review bills.",
+  getReviewQueueBills().every((bill) => ["Draft Submitted", "Resubmitted", "Under Chair Review", "Rejected for Revision"].includes(bill.status)),
+  "Review queue should include submitted, resubmitted, Chair-review, and rejected follow-up bills.",
 );
 assert(canCurrentUserAcceptRejectForFirstReading(luisUser, submitResult.bill), "Chair should be able to review a filed bill under Chair review.");
 assert(!canCurrentUserAcceptRejectForFirstReading(jacksonUser, submitResult.bill), "Pro Tempore cannot accept or reject a filed bill.");
@@ -146,6 +152,8 @@ const rejectWithNotes = rejectBillForRevisionByChair({
 });
 assert(rejectWithNotes.ok, "Chair rejection with notes should succeed.");
 assert(rejectWithNotes.bill.status === "Rejected for Revision", "Rejected bill should move to Rejected for Revision.");
+assert(getReviewQueueBills().some((bill) => bill.id === submitResult.bill.id && bill.status === "Rejected for Revision"), "Rejected bill should remain visible in the review queue for Pro Tempore follow-up.");
+assert(!canCurrentUserAcceptRejectForFirstReading(jacksonUser, rejectWithNotes.bill), "Pro Tempore follow-up visibility does not grant accept/reject authority.");
 
 const publicRejectedDetail = renderBillDetail({ user: publicUser, selectedBillId: submitResult.bill.id });
 assert(!publicRejectedDetail.includes("Validation rejection notes"), "Public Viewer must not see rejected draft notes.");
@@ -158,6 +166,7 @@ const resubmitResult = resubmitBillRevision({
   plainEnglishSummary: "Updated validation summary after rejection.",
   documentUrl: "Revised validation document placeholder",
   changeSummary: "Added requested validation details.",
+  citationsConfirmed: true,
   notesToReviewers: "Response to Pro Tempore and Chair.",
 });
 assert(resubmitResult.ok, "Sponsor should be able to resubmit rejected bill.");
@@ -180,10 +189,28 @@ const jacksonDraft = createBillDraft({
   senatorProfile,
   title: "Validation Pro Tempore Cannot Accept Bill",
   billType: "Resolution",
-  assignedCommitteeId: senatorMembership.committeeId,
+  sponsorSenatorProfileId: "senator-amara",
   plainEnglishSummary: "Creates a second validation draft for Pro Tempore permission testing.",
+  documentUrl: "https://example.edu/validation-pro-tempore",
+  citationsConfirmed: true,
+  undergraduateScopeConfirmed: true,
+  submissionMethod: "Online platform",
 });
 fileBillByProTempore({ user: jacksonUser, billId: jacksonDraft.bill.id });
+const deferWithoutReason = deferBillByChair({
+  user: luisUser,
+  billId: jacksonDraft.bill.id,
+  deferReason: "",
+});
+assert(!deferWithoutReason.ok, "Chair deferral should require an auditable reason.");
+const deferByLuis = deferBillByChair({
+  user: luisUser,
+  billId: jacksonDraft.bill.id,
+  deferReason: "Awaiting an updated fiscal note before deciding First Reading placement.",
+});
+assert(deferByLuis.ok, "Chair should be able to defer a filed draft with a reason.");
+assert(deferByLuis.bill.status === "Under Chair Review", "Deferral should keep the draft under Chair review.");
+assert(deferByLuis.bill.reviewDisposition === "deferred", "Deferral should record the Chair disposition.");
 const acceptByJackson = acceptBillForFirstReadingByChair({
   user: jacksonUser,
   billId: jacksonDraft.bill.id,
@@ -195,21 +222,26 @@ assert(
   "Pro Tempore filing should create audit-log placeholder.",
 );
 assert(
-  auditLogs.some((entry) => entry.entityId === submitResult.bill.id && entry.actionType === "bill.review.rejected"),
+  auditLogs.some((entry) => entry.entityId === submitResult.bill.id && entry.actionType === "bill.review.returned_for_revision"),
   "Review rejection should create audit-log placeholder.",
 );
 assert(
   auditLogs.some((entry) => entry.entityId === submitResult.bill.id && entry.actionType === "bill.review.accepted"),
   "Review acceptance should create audit-log placeholder.",
 );
+assert(
+  auditLogs.some((entry) => entry.entityId === jacksonDraft.bill.id && entry.actionType === "bill.review.deferred"),
+  "Chair deferral should create an audit-log placeholder.",
+);
 
 const submissionHtml = renderBillSubmission({ user: senatorUser, senatorProfile });
+assert(submissionHtml.includes('name="undergraduateScopeConfirmed"'), "Submission should confirm ASG undergraduate jurisdiction.");
 assert(
-  submissionHtml.includes("Submitted drafts are received and filed by Jackson, Pro Tempore"),
+  submissionHtml.includes("The Chair Pro Tempore receives and files drafts"),
   "Bill submission screen should include Pro Tempore filing copy.",
 );
 const queueHtml = renderReviewQueue({ user: luisUser });
-assert(queueHtml.includes("Drafts Awaiting Filing Or Chair Decision"), "Review queue should render corrected heading.");
+assert(queueHtml.includes("Legislative Processing Queue"), "Review queue should describe filing, review, scheduling, and publication work.");
 
 const text = implementationText();
 for (const status of REQUIRED_STATUSES) {

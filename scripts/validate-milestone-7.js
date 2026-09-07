@@ -81,19 +81,19 @@ assert(statusWithReason.auditLog.newValue.includes("inactive"), "Senator status 
 const assignmentWithoutReason = correctCommitteeAssignment({
   user: adminUser,
   senatorProfileId: amaraProfile.id,
-  committeeId: "committee-student-affairs",
+  committeeId: "committee-campus-life",
   reason: "",
 });
 assert(!assignmentWithoutReason.ok, "Committee assignment correction requires reason.");
 const assignmentWithReason = correctCommitteeAssignment({
   user: adminUser,
   senatorProfileId: amaraProfile.id,
-  committeeId: "committee-student-affairs",
+  committeeId: "committee-campus-life",
   reason: "Validation committee correction.",
 });
 assert(assignmentWithReason.ok, "Committee assignment correction succeeds with reason.");
-assert(assignmentWithReason.auditLog.oldValue.includes("committee-academic-affairs"), "Committee assignment audit preserves old value.");
-assert(assignmentWithReason.auditLog.newValue.includes("committee-student-affairs"), "Committee assignment audit preserves new value.");
+assert(assignmentWithReason.auditLog.oldValue.includes("committee-academics"), "Committee assignment audit preserves old value.");
+assert(assignmentWithReason.auditLog.newValue.includes("committee-campus-life"), "Committee assignment audit preserves new value.");
 
 const billWithoutReason = correctBillMetadata({
   user: adminUser,
@@ -173,12 +173,12 @@ assert(renderAuditLogPanel({ user: publicUser }).includes("Audit log access is r
 
 const voteAuditFixture = scheduledVoteFixture("Validation M7 Vote Audit Bill");
 assert(openVoteSession({ user: luisUser, voteSessionId: voteAuditFixture.voteSession.id }).ok, "Validation setup opens a vote to create audit coverage.");
-assert(castVote({ user: luisUser, voteSessionId: voteAuditFixture.voteSession.id, choice: "Yes" }).ok, "Validation setup records vote before close.");
+assert(castVote({ user: jacksonUser, voteSessionId: voteAuditFixture.voteSession.id, choice: "Yes" }).ok, "Validation setup records an eligible non-Chair vote before close.");
 assert(closeVoteSession({ user: luisUser, voteSessionId: voteAuditFixture.voteSession.id }).ok, "Validation setup closes a vote to create audit coverage.");
 
 for (const actionType of [
   "bill.review.accepted",
-  "bill.review.rejected",
+  "bill.review.returned_for_revision",
   "bill.filed.pro_tempore",
   "bill.committee.referred",
   "committee_report.submitted",
@@ -268,34 +268,41 @@ if (failures.length) {
 console.log("Milestone 7 validation passed.");
 
 function scheduledVoteFixture(title) {
-  const luisProfile = findSenatorByUserId(luisUser.id);
+  const draftingProfile = findSenatorByUserId(jacksonUser.id);
   const draft = createBillDraft({
-    user: luisUser,
-    senatorProfile: luisProfile,
+    user: jacksonUser,
+    senatorProfile: draftingProfile,
     title,
     billType: "Bill",
-    assignedCommitteeId: "committee-finance",
+    sponsorSenatorProfileId: "senator-amara",
     plainEnglishSummary: `${title} validation summary.`,
+    documentUrl: "https://example.edu/validation-admin",
+    citationsConfirmed: true,
+    undergraduateScopeConfirmed: true,
+    submissionMethod: "Online platform",
   });
   assert(draft.ok, `${title}: draft created.`);
   assert(fileBillByProTempore({ user: jacksonUser, billId: draft.bill.id }).ok, `${title}: filed.`);
   assert(acceptBillForFirstReadingByChair({ user: luisUser, billId: draft.bill.id }).ok, `${title}: accepted.`);
-  assert(scheduleFirstReading({ user: luisUser, billId: draft.bill.id, meetingId: "meeting-2026-05-28" }).ok, `${title}: first reading scheduled.`);
+  assert(scheduleFirstReading({ user: luisUser, billId: draft.bill.id, meetingId: "meeting-2026-09-08" }).ok, `${title}: first reading scheduled.`);
   assert(completeFirstReading({ user: luisUser, billId: draft.bill.id }).ok, `${title}: first reading complete.`);
-  assert(referBillToCommittee({ user: luisUser, billId: draft.bill.id, committeeId: "committee-finance" }).ok, `${title}: referred.`);
+  assert(referBillToCommittee({ user: luisUser, billId: draft.bill.id, committeeId: "committee-research" }).ok, `${title}: referred.`);
   const report = submitCommitteeReport({
-    user: luisUser,
+    user: jacksonUser,
     billId: draft.bill.id,
     reportTitle: `${title} Committee Report`,
     recommendation: "Pass",
     reportText: "The committee recommends passage.",
+    rationale: "The proposal is ready for Senate consideration.",
+    recommendationWasUnanimous: true,
+    majorityReport: "The committee unanimously recommends passage.",
     amendmentsSummary: "No amendments recommended.",
   });
   assert(report.ok, `${title}: report submitted.`);
   const scheduled = scheduleSecondReadingVote({
     user: luisUser,
     billId: draft.bill.id,
-    meetingId: "meeting-2026-05-28",
+    meetingId: "meeting-2026-09-08",
     motionText: `Motion to pass ${title}.`,
     billRevisionId: draft.bill.currentRevisionId,
     committeeReportId: report.report.id,

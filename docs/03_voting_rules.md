@@ -1,6 +1,6 @@
 # Voting Rules
 
-This file defines voting behavior for the MVP until official ASG rules are fully confirmed.
+This file defines portal voting behavior reconciled with the 2026 ASG Constitution, Code, and Senate Standing Rules.
 
 ## Vote Choices
 
@@ -12,28 +12,31 @@ This file defines voting behavior for the MVP until official ASG rules are fully
 | Present | Senator is present for attendance/quorum purposes. | Counts toward quorum for MVP. |
 
 ## Quorum Assumptions
-- Quorum must be shown before and during votes.
-- Quorum for Senate meetings is one-half of senators on roll.
+- Quorum must be shown before and during votes. Officer-recorded attendance gates opening; ordinary submitted ballots must also meet quorum for a valid result. The official ordinary roll excludes technical Admin and the Chair’s exceptional ballot.
+- Quorum for Senate meetings is a simple majority of senators on roll, excluding fractional remainders.
+- The implementation rule is `quorumRequired = Math.floor(senatorsOnRoll / 2) + 1`.
+- If all 51 Senate seats are on roll, quorum is 26. If only 49 senators are on roll, quorum is 25.
 - MVP assumes Present counts toward quorum.
 - Senators marked inactive cannot vote and should not count as active eligible voters.
-- Live voting implementation remains a later milestone; Milestone 4 only creates pending vote-session shells for scheduled Second Reading/vote items.
+- The production roll comes from official Senate membership, not the intentionally partial frontend sample roster.
 
 ## Open Vote Behavior
 When a vote is open:
 
 - Active eligible senators may vote Yes, No, Abstain, or Present.
-- Senators may change their vote before close for MVP.
+- The Chair of Senate may vote only to break or cause a tie, except in a secret ballot. The Chair ballot remains locked unless that exception is recorded.
+- Senators may change their vote while ordinary ballots are Open. Beginning manual closure locks ordinary ballots before the restricted Chair tie ballot.
 - Each senator has one current vote record per vote session.
 - Vote status, quorum, timer, and submitted count should update.
 - Internal senator view shows vote buttons and live vote status.
-- Public pop-out view shows participation status without showing vote choices.
+- Public pop-out view shows quorum, timer, vote status, and submitted count without names or vote choices.
 
 ## Closed Vote Behavior
 When a vote closes:
 
 - Vote records lock.
 - Public final totals may be revealed.
-- Public roll-call record may be published.
+- Only the Chair may certify and publish the locked totals and public roll call.
 - Final result attaches to the bill record.
 - Any later correction requires an explicit admin correction flow and audit log entry.
 
@@ -48,7 +51,6 @@ Show:
 - Vote status
 - Timer
 - Votes submitted count
-- Participation status, if ASG confirms whether names may be shown
 
 Do not show:
 
@@ -79,32 +81,32 @@ Show:
 - Vote choice must be one of Yes, No, Abstain, or Present.
 - Inactive senators cannot vote.
 - Late votes after close are rejected unless handled by admin correction.
-- Vote changes are allowed while open for MVP, but this must be confirmed before production.
+- Vote changes are allowed while open in the frontend model; the final selection locks at close.
 
 ## Vote Privacy Rules
 - Open vote totals are private.
 - Individual vote choices are private while the vote is open.
 - Public viewers may see submitted count while open.
-- It is acceptable for MVP to show who has submitted a vote only if vote choice remains hidden; whether names or counts should be shown is unresolved.
+- The public open-vote display shows only an aggregate submitted count, never individual participation names.
 - Closed vote totals and roll-call records become public after vote close/publication.
 
 ## Vote Result Calculation
 MVP default:
 
-- Confirm quorum is met.
+- Confirm quorum is met as a gate before result calculation.
 - Count Yes and No votes.
 - Abstain is recorded but does not determine passage.
 - Present counts toward quorum but does not determine passage.
-- Bill passes if Yes votes are greater than No votes.
-- Otherwise the bill fails, unless another final result is entered.
+- Bill passes if Yes votes are greater than No votes: `passes = quorumMet && yesCount > noCount`.
+- With quorum, a tie or No majority fails. Without quorum, record Other Final Result: Quorum Not Met.
 
-This rule must be confirmed against ASG procedure before production.
+This rule follows the current interpretation that ordinary bills and resolutions require a majority vote once quorum is met. Do not model passage as a majority of quorum unless ASG gives a contrary interpretation.
 
 ## Roll-Call Publication
 After vote close and publication:
 
 - Public record should include senator name, constituency, committee, vote choice, and timestamp if approved.
-- Absent senators are an unresolved decision.
+- Nonparticipants are labeled No ballot submitted; absence is not inferred.
 - Closed records should be treated as immutable unless corrected by admin correction flow.
 - Corrections must preserve original value, corrected value, actor, reason, and timestamp.
 
@@ -119,14 +121,21 @@ After vote close and publication:
 - Admin correction after publication.
 - Motion type requires a different threshold.
 
-## Open ASG Rule Confirmations Needed
+## First-meeting decisions
+- Chair and Pro Tempore open and close; only Chair certifies/publishes.
+- Timer expiry is advisory and does not auto-close.
+- Open → Closing freezes ordinary ballots; one audited Chair Yes/No ballot is permitted only to cause/break a tie, then an officer records the decision/waiver and closes.
+- Elections, secret ballots, and special-threshold motions stay outside this release.
+- After publication, Admin may correct an existing ballot with original/new values and a reason, followed by Chair recertification. Prior public revisions are retained.
+
+## Historical questions (resolved for the first-meeting release above)
 - Whether Present counts toward quorum in all cases.
-- Whether Abstain affects passage threshold.
+- Whether any special motion type uses a threshold other than Yes greater than No after quorum is met.
 - Whether senators can change votes before close.
 - Whether timer expiration auto-closes vote.
 - Who can open votes.
 - Who can close votes.
 - Who certifies final results.
 - What thresholds apply to different motion types.
-- Whether submitted-status should show senator names or only counts.
+- Whether internal operators need an audited Chair tie-vote authorization action.
 - Whether public archive publishes immediately after close or after admin confirmation.

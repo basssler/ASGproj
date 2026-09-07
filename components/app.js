@@ -7,10 +7,8 @@ import { renderAppLayout } from "./layout/app-layout.js";
 import { renderBillDetail } from "./legislation/bill-detail.js";
 import { renderBillSubmission } from "./legislation/bill-submission.js";
 import { renderLegislationTracker } from "./legislation/legislation-tracker.js";
-import { renderMeetingAgenda, renderMilestone4Controls } from "./meetings/meeting-agenda.js";
-import { renderSenatorDirectory } from "./members/senator-directory.js";
-import { renderSenatorOnboarding } from "./onboarding/senator-onboarding.js";
-import { renderPermissionPanel } from "./permissions/permission-panel.js";
+import { renderMeetingAgenda, renderLegislativeAgendaControls } from "./meetings/meeting-agenda.js";
+import { formatConfirmationStatus, renderSenatorOnboarding } from "./onboarding/senator-onboarding.js";
 import { renderPublicBillArchive } from "./public/public-bill-archive.js";
 import { renderPublicBillDetail } from "./public/public-bill-detail.js";
 import { renderPublicPortalHome } from "./public/public-portal-home.js";
@@ -30,18 +28,21 @@ import {
 import { findSenatorByUserId, findSenatorById } from "../lib/mock/senators.js";
 import { findMembershipBySenatorId, findMembershipsByCommitteeId } from "../lib/mock/committee-memberships.js";
 import { bills, findBillById } from "../lib/mock/bills.js";
+import { findAgendaItemsByMeetingId } from "../lib/mock/agenda-items.js";
 import { committees } from "../lib/mock/committees.js";
 import { meetings } from "../lib/mock/meetings.js";
 import { voteSessions } from "../lib/mock/vote-sessions.js";
 import { committeeReports } from "../lib/mock/committee-reports.js";
 import { canSeeAdminControls, isPublicViewer, isSenator, isChairOfSenate, isProTempore, isAdmin } from "../lib/permissions.js";
 import { publishClosedVoteResult } from "../lib/public-records.js";
+import { escapeHtml } from "../lib/html.js";
 import { castVote, closeVoteSession, openVoteSession } from "../lib/voting.js";
 import {
   acceptBillForFirstReadingByChair,
   completeFirstReading,
   createCommitteeReport,
   createBillDraft,
+  deferBillByChair,
   fileBillByProTempore,
   referBillToCommittee,
   rejectBillForRevisionByChair,
@@ -52,6 +53,7 @@ import {
   canCurrentUserScheduleFirstReading,
   canCurrentUserScheduleSecondReadingVote,
   canCurrentUserCreateCommitteeReport,
+  hasActiveCommitteeReferral,
   BILL_STATUSES,
 } from "../lib/workflow.js";
 import { statusChipClass, formatDate, bindLegislationTrackerEvents } from "./legislation/legislation-tracker.js";
@@ -64,7 +66,7 @@ export function renderApp(root, context) {
     : null;
   const selectedBill = findBillById(context.selectedBillId);
   const currentMeeting = meetings.find((item) => item.status === "Scheduled") || meetings[0];
-  const publicArchiveFilters = context.publicArchiveFilters || { query: "", result: "All", committeeId: "All" };
+  const publicArchiveFilters = context.publicArchiveFilters || { query: "", result: "All", committeeId: "All", session: "All" };
 
   // Parse location hash
   let hash = window.location.hash || "";
@@ -92,7 +94,7 @@ export function renderApp(root, context) {
   // Default routes based on role
   if (!hash || hash === "#/") {
     if (isPublicViewer(currentUser)) {
-      hash = "#/public/archive";
+      hash = "#/public";
     } else {
       hash = "#/dashboard";
     }
@@ -101,16 +103,17 @@ export function renderApp(root, context) {
 
   // Enforce Permission Guards
   const isPublic = isPublicViewer(currentUser);
+  const publicViewer = users.find((user) => isPublicViewer(user)) || currentUser;
   const isAdminUser = isAdmin(currentUser);
 
   // Define public paths allowed for Public Viewer
   const isPublicPath = 
-    hash === "#/voting/public-popout" || 
-    hash === "#/public/archive" || 
-    hash.startsWith("#/public/bills/");
+    hash === "#/voting/public-popout" ||
+    hash === "#/public" ||
+    hash.startsWith("#/public/");
 
   if (isPublic && !isPublicPath) {
-    window.location.hash = "#/public/archive";
+    window.location.hash = "#/public";
     return;
   }
 
@@ -192,7 +195,7 @@ export function renderApp(root, context) {
         ${renderBillDetail({ user: currentUser, selectedBillId: billId })}
         ${targetBill && canSeeBillActions(currentUser, targetBill) ? `
           <div style="margin-top: 18px;">
-            ${renderMilestone4Controls({ user: currentUser, selectedBill: targetBill })}
+            ${renderLegislativeAgendaControls({ user: currentUser, selectedBill: targetBill })}
           </div>
         ` : ""}
         ${targetBill && targetBill.status === "Committee Report Pending" && canCurrentUserCreateCommitteeReport(currentUser, targetBill) ? `
@@ -228,7 +231,13 @@ export function renderApp(root, context) {
   } 
   else if (primaryRoute === "public") {
     const sub = pathParts[1];
-    if (sub === "archive") {
+    if (!sub) {
+      bodyHtml = renderPublicPortalHome({ user: publicViewer });
+    } else if (sub === "legislation" && pathParts[2]) {
+      bodyHtml = renderBillDetail({ user: publicViewer, selectedBillId: pathParts[2] });
+    } else if (sub === "legislation") {
+      bodyHtml = renderLegislationTracker({ user: publicViewer, selectedBillId: context.selectedBillId, publicMode: true });
+    } else if (sub === "archive") {
       bodyHtml = renderPublicBillArchive(publicArchiveFilters);
     } else if (sub === "bills") {
       const billId = pathParts[2];
@@ -238,12 +247,16 @@ export function renderApp(root, context) {
   else if (primaryRoute === "admin") {
     const sub = pathParts[1];
     if (sub === "audit-log") {
-      bodyHtml = renderAuditLogPanel({ user: currentUser, limit: Infinity });
+      bodyHtml = renderAuditLogPanel({ user: currentUser, limit: Infinity, headingLevel: 1 });
     } else if (sub === "workflow-exceptions") {
-      bodyHtml = renderWorkflowExceptionsPanel();
+      bodyHtml = renderWorkflowExceptionsPanel({ headingLevel: 1 });
     } else {
       bodyHtml = renderAdminDashboard({ user: currentUser });
     }
+  }
+
+  if (!bodyHtml) {
+    bodyHtml = `<article class="card"><div class="card-header"><div><p class="eyebrow">Page not found</p><h1 class="card-title">This portal page does not exist.</h1><p class="card-copy">Use the navigation to return to an available record or workspace.</p></div></div><div class="empty-state"><a class="primary-button compact-link" href="${isPublicPath ? "#/public" : "#/dashboard"}">Return to ${isPublicPath ? "public overview" : "dashboard"}</a></div></article>`;
   }
 
   // Render full application template
@@ -277,7 +290,7 @@ function renderCommitteeDetailPage(committeeId, currentUser) {
   const memberships = findMembershipsByCommitteeId(committee.id);
   const members = memberships.map(m => findSenatorById(m.senatorProfileId)).filter(Boolean);
   
-  const referredBills = bills.filter(b => b.assignedCommitteeId === committee.id);
+  const referredBills = bills.filter((bill) => hasActiveCommitteeReferral(bill) && bill.assignedCommitteeId === committee.id);
   const reports = committeeReports.filter(r => r.committeeId === committee.id);
 
   return `
@@ -285,8 +298,8 @@ function renderCommitteeDetailPage(committeeId, currentUser) {
       <div class="card-header">
         <div>
           <p class="eyebrow">Committee Detail</p>
-          <h2 class="card-title">${committee.name}</h2>
-          <p class="card-copy">${committee.description}</p>
+          <h1 class="card-title">${escapeHtml(committee.name)}</h1>
+          <p class="card-copy">${escapeHtml(committee.description)}</p>
         </div>
       </div>
       
@@ -299,7 +312,7 @@ function renderCommitteeDetailPage(committeeId, currentUser) {
       <section style="margin-top: 24px;">
         <h3 class="section-title">Roster / Members</h3>
         <ul class="member-list">
-          ${members.map(m => `<li>${m.firstName} ${m.lastName}</li>`).join("") || "<li>No members assigned</li>"}
+          ${members.map(m => `<li>${escapeHtml(`${m.firstName} ${m.lastName}`)}</li>`).join("") || "<li>No members assigned</li>"}
         </ul>
       </section>
 
@@ -318,9 +331,9 @@ function renderCommitteeDetailPage(committeeId, currentUser) {
               <tbody>
                 ${referredBills.map(b => `
                   <tr>
-                    <td><button type="button" class="link-button" data-action="select-bill" data-bill-id="${b.id}">${b.billNumber}</button></td>
-                    <td>${b.title}</td>
-                    <td><span class="chip ${statusChipClass(b.status)}">${b.status}</span></td>
+                    <td><button type="button" class="link-button" data-action="select-bill" data-bill-id="${escapeHtml(b.id)}">${escapeHtml(b.billNumber || "Number pending")}</button></td>
+                    <td>${escapeHtml(b.title)}</td>
+                    <td><span class="chip ${statusChipClass(b.status)}">${escapeHtml(b.status)}</span></td>
                   </tr>
                 `).join("")}
               </tbody>
@@ -335,8 +348,8 @@ function renderCommitteeDetailPage(committeeId, currentUser) {
           <div class="directory-list">
             ${reports.map(r => `
               <div class="note">
-                <strong>${r.reportTitle}</strong> - Recommendation: ${r.recommendation}
-                <p>${r.reportText}</p>
+                <strong>${escapeHtml(r.reportTitle)}</strong> · Recommendation: ${escapeHtml(r.recommendation)}
+                <p>${escapeHtml(r.reportText)}</p>
               </div>
             `).join("")}
           </div>
@@ -352,7 +365,7 @@ function renderMeetingsPage() {
       <div class="card-header">
         <div>
           <p class="eyebrow">Meetings</p>
-          <h2 class="card-title">Scheduled Senate Meetings</h2>
+          <h1 class="card-title">Scheduled Senate Meetings</h1>
           <p class="card-copy">View upcoming meetings, quorum requirements, and agendas.</p>
         </div>
       </div>
@@ -371,12 +384,12 @@ function renderMeetingsPage() {
           <tbody>
             ${meetings.map(m => `
               <tr>
-                <td><strong>${m.title}</strong></td>
-                <td>${m.meetingDate} at ${m.startTime}</td>
-                <td>${m.location}</td>
+                <td><strong>${escapeHtml(m.title)}</strong></td>
+                <td>${escapeHtml(m.meetingDate)} at ${escapeHtml(m.startTime)}</td>
+                <td>${escapeHtml(m.location)}</td>
                 <td>${m.quorumRequired} senators</td>
                 <td><span class="chip ${m.agendaPublishedAt ? "chip-success" : "chip-warning"}">${m.agendaPublishedAt ? "Published" : "Draft"}</span></td>
-                <td><a href="#/meetings/${m.id}/agenda" class="link-button">View Agenda</a></td>
+                <td><a href="#/meetings/${escapeHtml(m.id)}/agenda" class="link-button">View Agenda</a></td>
               </tr>
             `).join("")}
           </tbody>
@@ -399,48 +412,48 @@ function renderDashboardHero({ currentUser, senatorProfile, membership, currentM
     <section class="dashboard" id="dashboard" aria-labelledby="dashboard-title">
       <div class="dashboard-heading">
         <div>
-          <p class="eyebrow">Milestone 7 Page-Based Portal</p>
-          <h1 id="dashboard-title" class="page-title">Welcome back, ${senatorProfile ? "Senator" : currentUser.role}.</h1>
+          <p class="eyebrow">2026–2027 Legislative Session</p>
+          <h1 id="dashboard-title" class="page-title">Welcome back, ${escapeHtml(senatorProfile ? "Senator" : currentUser.role)}.</h1>
           <p class="page-copy">
             Review legislation, file drafts, prepare agendas, and verify audited records while preserving the corrected ASG workflow.
           </p>
         </div>
-        <span class="role-badge">${currentUser.role}</span>
+        <span class="role-badge">${escapeHtml(currentUser.role)}</span>
       </div>
 
       <div class="stat-grid" aria-label="Portal summary">
         ${statCard("gavel", "Active Bills", activeBillCount, "primary")}
         ${statCard("pending_actions", "Awaiting Review", reviewCount, "primary")}
-        ${statCard("view_list", "Next Agenda", currentMeeting ? "1" : "0", "primary")}
+        ${statCard("view_list", "Agenda Items", currentMeeting ? findAgendaItemsByMeetingId(currentMeeting.id).length : "0", "primary")}
         ${statCard("how_to_vote", "Votes Scheduled", scheduledVotes, "primary")}
-        ${statCard("groups", "Senators Present", `${presentCount}/${currentMeeting?.quorumRequired ? currentMeeting.quorumRequired * 2 : 0}`, "dark")}
+        ${statCard("groups", "Senators Present", `${presentCount}/${currentMeeting?.senatorsOnRoll || "Roll pending"}`, "dark")}
         ${statCard("account_tree", "Committees Active", committees.filter((committee) => committee.isActive).length, "dark")}
       </div>
 
       <div class="dashboard-secondary">
-        <section class="context-card accent-card" style="cursor: pointer;" onclick="window.location.hash='#/meetings/${currentMeeting?.id || ""}/agenda'">
+        <a class="context-card accent-card context-card-link" href="${currentMeeting ? `#/meetings/${escapeHtml(currentMeeting.id)}/agenda` : "#/meetings"}">
           <div class="context-card-title">
             <span class="material-symbols-outlined" aria-hidden="true">event_upcoming</span>
             <h2>Upcoming Senate Meeting</h2>
           </div>
-          <p class="eyebrow">${currentMeeting?.title || "No scheduled meeting"}</p>
-          <p class="context-card-headline">${currentMeeting ? `${currentMeeting.meetingDate} at ${currentMeeting.startTime}` : "No meeting scheduled"}</p>
+          <p class="eyebrow">${escapeHtml(currentMeeting?.title || "No scheduled meeting")}</p>
+          <p class="context-card-headline">${escapeHtml(currentMeeting ? `${currentMeeting.meetingDate} at ${currentMeeting.startTime}` : "No meeting scheduled")}</p>
           <div class="context-row">
-            <span>${currentMeeting?.location || "Location pending"}</span>
+            <span>${escapeHtml(currentMeeting?.location || "Location pending")}</span>
             <span>Quorum ${currentMeeting?.quorumRequired || "pending"}</span>
           </div>
-        </section>
-        <section class="context-card" style="cursor: pointer;" onclick="window.location.hash='#/committees/${selectedCommittee?.id || ""}'">
+        </a>
+        <a class="context-card context-card-link" href="${selectedCommittee ? `#/committees/${escapeHtml(selectedCommittee.id)}` : "#/committees"}">
           <div class="context-card-title">
             <span class="material-symbols-outlined" aria-hidden="true">groups</span>
             <h2>Your Committee</h2>
           </div>
-          <p class="context-card-headline">${selectedCommittee?.name || "No committee on file"}</p>
+          <p class="context-card-headline">${escapeHtml(selectedCommittee?.name || "No committee on file")}</p>
           <div class="context-row">
-            <span>${selectedCommittee?.meetingTime || "Meeting time pending"}</span>
-            <span>${membership?.confirmationStatus || "Not confirmed"}</span>
+            <span>${escapeHtml(selectedCommittee?.meetingTime || "Meeting time pending")}</span>
+            <span>${escapeHtml(membership ? formatConfirmationStatus(membership.confirmationStatus) : "Not confirmed")}</span>
           </div>
-        </section>
+        </a>
       </div>
     </section>
   `;
@@ -450,10 +463,10 @@ function statCard(icon, label, value, tone) {
   return `
     <article class="stat-card">
       <div class="stat-label-row">
-        <span>${label}</span>
-        <span class="material-symbols-outlined" aria-hidden="true">${icon}</span>
+        <span>${escapeHtml(label)}</span>
+        <span class="material-symbols-outlined" aria-hidden="true">${escapeHtml(icon)}</span>
       </div>
-      <strong class="${tone === "primary" ? "text-primary" : ""}">${value}</strong>
+      <strong class="${tone === "primary" ? "text-primary" : ""}">${escapeHtml(value)}</strong>
     </article>
   `;
 }
@@ -461,8 +474,8 @@ function statCard(icon, label, value, tone) {
 function detail(label, value) {
   return `
     <div class="detail">
-      <dt>${label}</dt>
-      <dd>${value}</dd>
+      <dt>${escapeHtml(label)}</dt>
+      <dd>${escapeHtml(value)}</dd>
     </div>
   `;
 }
@@ -472,9 +485,23 @@ function setMessage(root, key, message, tone) {
   if (!target) return;
   target.textContent = message;
   target.dataset.tone = tone;
+  target.setAttribute("role", tone === "error" ? "alert" : "status");
+  target.setAttribute("aria-live", tone === "error" ? "assertive" : "polite");
 }
 
 function bindEventListeners(root, context, currentUser, senatorProfile, publicArchiveFilters) {
+  const sidebar = root.querySelector("#primary-sidebar");
+  const menuButton = root.querySelector("[data-action='toggle-navigation']");
+  const setNavigationOpen = (isOpen) => {
+    sidebar?.classList.toggle("open", isOpen);
+    root.querySelector(".sidebar-overlay")?.classList.toggle("open", isOpen);
+    menuButton?.setAttribute("aria-expanded", String(isOpen));
+    if (menuButton) menuButton.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+  };
+  menuButton?.addEventListener("click", () => setNavigationOpen(menuButton.getAttribute("aria-expanded") !== "true"));
+  root.querySelectorAll("[data-action='close-navigation']").forEach((button) => button.addEventListener("click", () => setNavigationOpen(false)));
+  root.querySelectorAll(".side-nav-link, .sidebar-cta").forEach((link) => link.addEventListener("click", () => setNavigationOpen(false)));
+
   const userSelect = root.querySelector("[data-action='switch-user']");
   userSelect?.addEventListener("change", (event) => {
     context.onUserChange(event.target.value);
@@ -498,9 +525,14 @@ function bindEventListeners(root, context, currentUser, senatorProfile, publicAr
       senatorProfile,
       title: formData.get("title"),
       billType: formData.get("billType"),
-      assignedCommitteeId: formData.get("assignedCommitteeId"),
+      authorNames: formData.get("authorNames"),
+      sponsorSenatorProfileId: formData.get("sponsorSenatorProfileId"),
       plainEnglishSummary: formData.get("plainEnglishSummary"),
       documentUrl: formData.get("documentUrl"),
+      supportingMaterials: formData.get("supportingMaterials"),
+      citationsConfirmed: formData.get("citationsConfirmed") === "on",
+      undergraduateScopeConfirmed: formData.get("undergraduateScopeConfirmed") === "on",
+      submissionMethod: formData.get("submissionMethod"),
       notesToReviewers: formData.get("notesToReviewers"),
     });
 
@@ -538,6 +570,7 @@ function bindEventListeners(root, context, currentUser, senatorProfile, publicAr
       context.onPublicArchiveFilter({
         query: formData.get("publicRecordSearch") || "",
         result: formData.get("publicRecordResult") || "All",
+        session: formData.get("publicRecordSession") || "All",
         committeeId: formData.get("publicRecordCommittee") || "All",
       });
     };
@@ -571,7 +604,7 @@ function bindEventListeners(root, context, currentUser, senatorProfile, publicAr
 
   root.querySelectorAll("[data-action='reject-bill']").forEach((button) => {
     button.addEventListener("click", () => {
-      const panel = button.closest("[data-testid='chair-rejection-panel'], [data-testid='review-controls']");
+      const panel = button.closest("[data-testid='chair-review-panel'], [data-testid='review-controls']");
       const notes = panel?.querySelector("[data-field='rejection-notes']")?.value || "";
       const result = rejectBillForRevisionByChair({
         user: currentUser,
@@ -588,6 +621,20 @@ function bindEventListeners(root, context, currentUser, senatorProfile, publicAr
     });
   });
 
+  root.querySelectorAll("[data-action='defer-bill']").forEach((button) => {
+    button.addEventListener("click", () => {
+      const panel = button.closest("[data-testid='chair-review-panel'], [data-testid='review-controls']");
+      const reason = panel?.querySelector("[data-field='defer-reason']")?.value || "";
+      const result = deferBillByChair({ user: currentUser, billId: button.dataset.billId, deferReason: reason });
+      if (!result.ok) {
+        setMessage(root, `review-action-${button.dataset.billId}`, result.error, "error");
+        setMessage(root, "review-action", result.error, "error");
+        return;
+      }
+      context.onBillSelected(result.bill.id);
+    });
+  });
+
   root.querySelector("[data-form='bill-resubmission']")?.addEventListener("submit", (event) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -598,6 +645,7 @@ function bindEventListeners(root, context, currentUser, senatorProfile, publicAr
       plainEnglishSummary: formData.get("plainEnglishSummary"),
       documentUrl: formData.get("documentUrl"),
       changeSummary: formData.get("changeSummary"),
+      citationsConfirmed: formData.get("citationsConfirmed") === "on",
       notesToReviewers: formData.get("notesToReviewers"),
     });
     if (!result.ok) {
@@ -609,16 +657,38 @@ function bindEventListeners(root, context, currentUser, senatorProfile, publicAr
   });
 
   root.querySelectorAll("[data-form='committee-report']").forEach((form) => {
+    const recommendationField = form.querySelector("[data-field='recommendation']");
+    const holdFields = form.querySelector("[data-hold-fields]");
+    const updateHoldFields = () => {
+      const isHold = recommendationField?.value === "Hold";
+      if (holdFields) holdFields.hidden = !isHold;
+      holdFields?.querySelectorAll("textarea, select").forEach((field) => {
+        field.required = isHold;
+      });
+    };
+    recommendationField?.addEventListener("change", updateHoldFields);
+    updateHoldFields();
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const formData = new FormData(form);
       const result = createCommitteeReport({
         user: currentUser,
         billId: form.dataset.billId,
+        meetingId: formData.get("meetingId"),
         reportTitle: formData.get("reportTitle"),
         recommendation: formData.get("recommendation"),
+        committeeYesCount: formData.get("committeeYesCount"),
+        committeeNoCount: formData.get("committeeNoCount"),
+        committeeAbstainCount: formData.get("committeeAbstainCount"),
         reportText: formData.get("reportText"),
+        rationale: formData.get("rationale"),
+        recommendationWasUnanimous: formData.get("recommendationWasUnanimous"),
+        majorityReport: formData.get("majorityReport"),
+        minorityReport: formData.get("minorityReport"),
         amendmentsSummary: formData.get("amendmentsSummary"),
+        holdReason: formData.get("holdReason"),
+        requiredAction: formData.get("requiredAction"),
+        reportByMeetingId: formData.get("reportByMeetingId"),
       });
       if (!result.ok) {
         const msgEl = form.querySelector("[data-message='committee-report']");
@@ -665,12 +735,14 @@ function bindEventListeners(root, context, currentUser, senatorProfile, publicAr
     });
   });
 
-  root.querySelectorAll("[data-action='schedule-first-reading']").forEach((button) => {
-    button.addEventListener("click", () => {
+  root.querySelectorAll("[data-form='schedule-first-reading']").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const formData = new FormData(form);
       const result = scheduleFirstReading({
         user: currentUser,
-        billId: button.dataset.billId,
-        meetingId: button.dataset.meetingId,
+        billId: form.dataset.billId,
+        meetingId: formData.get("meetingId"),
       });
       if (!result.ok) {
         setMessage(root, "milestone-4", result.error, "error");
@@ -741,6 +813,7 @@ function bindEventListeners(root, context, currentUser, senatorProfile, publicAr
 
   root.querySelectorAll("[data-action='close-vote']").forEach((button) => {
     button.addEventListener("click", () => {
+      if (button.dataset.confirm && !window.confirm(button.dataset.confirm)) return;
       const result = closeVoteSession({
         user: currentUser,
         voteSessionId: button.dataset.voteSessionId,
@@ -770,6 +843,8 @@ function bindEventListeners(root, context, currentUser, senatorProfile, publicAr
 
   root.querySelectorAll("[data-action='publish-public-record']").forEach((button) => {
     button.addEventListener("click", () => {
+      const prompt = button.dataset.confirm || "Publish this final vote and roll-call record to the public archive?";
+      if (!window.confirm(prompt)) return;
       const result = publishClosedVoteResult({
         user: currentUser,
         billId: button.dataset.billId,

@@ -5,6 +5,7 @@ import { bills } from "../../lib/mock/bills.js";
 import { meetings } from "../../lib/mock/meetings.js";
 import { findVoteSessionsByBillId } from "../../lib/mock/vote-sessions.js";
 import { canPublishPublicRecord } from "../../lib/public-records.js";
+import { escapeHtml } from "../../lib/html.js";
 import {
   canCurrentUserAcceptRejectForFirstReading,
   canCurrentUserFileBill,
@@ -12,6 +13,7 @@ import {
   canCurrentUserScheduleSecondReadingVote,
   getBillTimeline,
   getReviewQueueBills,
+  hasActiveCommitteeReferral,
 } from "../../lib/workflow.js";
 import { formatDate } from "../legislation/legislation-tracker.js";
 
@@ -43,9 +45,9 @@ export function renderReviewQueue({ user }) {
     <article class="card" id="review-queue" data-testid="review-queue">
       <div class="card-header">
         <div>
-          <p class="eyebrow">Filing And Chair Review</p>
-          <h2 class="card-title">Drafts Awaiting Filing Or Chair Decision</h2>
-          <p class="card-copy">Jackson, Pro Tempore files drafts. Luis, Chair of Senate accepts bills for First Reading and schedules Second Reading / Votes.</p>
+          <p class="eyebrow">Filing, Chair Review, and Publication</p>
+          <h1 class="card-title">Legislative Processing Queue</h1>
+          <p class="card-copy">The Chair Pro Tempore files submitted drafts. The Chair of Senate accepts, returns, or defers filed drafts, controls reading placement, and publishes completed records when eligible.</p>
         </div>
       </div>
       ${
@@ -62,7 +64,7 @@ export function renderReviewQueue({ user }) {
 
 function renderQueueItem({ user, bill }) {
   const sponsor = findSenatorById(bill.sponsorSenatorProfileId);
-  const committee = findCommitteeById(bill.assignedCommitteeId);
+  const committee = hasActiveCommitteeReferral(bill) ? findCommitteeById(bill.assignedCommitteeId) : null;
   const revision = findRevisionById(bill.currentRevisionId);
   const timeline = getBillTimeline(bill.id);
   const rejectionEvents = timeline.filter((event) => event.toStatus === "Rejected for Revision");
@@ -70,17 +72,17 @@ function renderQueueItem({ user, bill }) {
   const latestVoteSession = findVoteSessionsByBillId(bill.id).at(-1);
 
   return `
-    <section class="committee-card" data-review-bill-id="${bill.id}">
+    <section class="committee-card" data-review-bill-id="${escapeHtml(bill.id)}">
       <div class="committee-topline">
         <div>
-          <h3 class="committee-name">${bill.title}</h3>
-          <p class="committee-description">${bill.billNumber} - ${bill.status} - Revision ${revision?.revisionNumber || "?"}</p>
+          <h3 class="committee-name">${escapeHtml(bill.title)}</h3>
+          <p class="committee-description">${escapeHtml(bill.billNumber || "Number pending")} · ${escapeHtml(bill.status)} · Revision ${revision?.revisionNumber || "?"}</p>
         </div>
         <button type="button" class="link-button" data-action="select-bill" data-bill-id="${bill.id}">View detail</button>
       </div>
       <dl class="details-grid">
         ${detail("Sponsor", sponsor ? `${sponsor.firstName} ${sponsor.lastName}` : "Unknown")}
-        ${detail("Committee", committee?.name || "No committee")}
+        ${detail("Committee", committee?.name || "Not yet referred")}
         ${detail("Submitted", revision ? formatDate(revision.createdAt) : "Unknown")}
         ${detail("Notes", revision?.notesToReviewers || "No notes provided.")}
       </dl>
@@ -88,7 +90,8 @@ function renderQueueItem({ user, bill }) {
         rejectionEvents.length && canCurrentUserViewRejectedNotes(user, bill)
           ? `<div class="note" style="margin-top: 12px;">
               <p class="field-label">Prior rejection notes</p>
-              ${rejectionEvents.map((event) => `<p>${event.notes}</p>`).join("")}
+              ${rejectionEvents.map((event) => `<p>${escapeHtml(event.notes)}</p>`).join("")}
+              ${bill.status === "Rejected for Revision" ? `<p>The Chair returned this draft for revision. A Senator author must submit the next version.</p>` : ""}
             </div>`
           : ""
       }
@@ -112,19 +115,21 @@ function renderQueueItem({ user, bill }) {
       }
       ${
         canCurrentUserAcceptRejectForFirstReading(user, bill)
-          ? `<section class="admin-panel" data-testid="chair-rejection-panel" data-rejection-panel-bill-id="${bill.id}" style="margin-top: 12px;">
-              <h4 class="section-title">Return For Revision</h4>
-              <p class="card-copy">Rejection notes are required and will create a status event and audit placeholder.</p>
+          ? `<section class="admin-panel" data-testid="chair-review-panel" data-rejection-panel-bill-id="${escapeHtml(bill.id)}" style="margin-top: 12px;">
+              <h4 class="section-title">Return or Defer</h4>
+              <p class="card-copy">Return notes and deferral reasons create an auditable review record.</p>
               <label class="form-field" style="margin-top: 10px;">
                 <span class="field-label">Rejection notes</span>
                 <textarea class="textarea" data-field="rejection-notes" rows="3" required></textarea>
               </label>
               <div class="form-actions" style="margin-top: 10px;">
-                <button class="secondary-button" type="button" data-action="reject-bill" data-bill-id="${bill.id}">
-                  Reject / Return for Revision
+                <button class="secondary-button" type="button" data-action="reject-bill" data-bill-id="${escapeHtml(bill.id)}">
+                  Return for Revision
                 </button>
-                <p class="form-message" data-message="review-action-${bill.id}"></p>
               </div>
+              <label class="form-field" style="margin-top: 10px;"><span class="field-label">Deferral reason</span><textarea class="textarea" data-field="defer-reason" rows="2"></textarea></label>
+              <div class="form-actions" style="margin-top: 10px;"><button class="text-button" type="button" data-action="defer-bill" data-bill-id="${escapeHtml(bill.id)}">Defer Chair decision</button></div>
+              <p class="form-message" data-message="review-action-${escapeHtml(bill.id)}" role="status" aria-live="polite"></p>
             </section>`
           : ""
       }
@@ -136,7 +141,7 @@ function renderQueueItem({ user, bill }) {
               <input type="hidden" name="committeeReportId" value="${bill.committeeReportId || ""}" />
               <label class="form-field form-field-wide">
                 <span class="field-label">Motion text</span>
-                <textarea class="textarea" name="motionText" rows="3" required>Motion to pass ${bill.title}.</textarea>
+                <textarea class="textarea" name="motionText" rows="3" required>Motion to pass ${escapeHtml(bill.title)}.</textarea>
               </label>
               <div class="form-actions" style="margin-top: 10px;">
                 <button class="primary-button" type="submit">Schedule Second Reading / Vote</button>
@@ -163,8 +168,8 @@ function renderQueueItem({ user, bill }) {
 function detail(label, value) {
   return `
     <div class="detail">
-      <dt>${label}</dt>
-      <dd>${value}</dd>
+      <dt>${escapeHtml(label)}</dt>
+      <dd>${escapeHtml(value)}</dd>
     </div>
   `;
 }

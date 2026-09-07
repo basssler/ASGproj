@@ -3,8 +3,10 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { openDatabase } from "../api/db.js";
 import { seedDatabase } from "../api/seed.js";
-import { createApp } from "../api/app.js";
+import { createApp } from "./fixtures/legacy-api-app.js";
 
+// Preserve the original scaffold regression checks in an isolated test harness.
+process.env.NODE_ENV = "test";
 const db = openDatabase(":memory:");
 seedDatabase(db);
 const app = createApp({ db, seed: false });
@@ -40,25 +42,25 @@ try {
   assert.equal(response.status, 400);
   assert.equal(response.body.error, "Second Reading/vote can only be scheduled after committee report submission.");
 
-  response = await patch(baseUrl, "/api/admin/committee-memberships/membership-maya-student-affairs", "user-senator-maya", {
-    committeeId: "committee-academic-affairs",
+  response = await patch(baseUrl, "/api/admin/committee-memberships/membership-maya-campus-life", "user-senator-maya", {
+    committeeId: "committee-academics",
     reason: "Unauthorized correction should fail.",
   });
   assert.equal(response.status, 403);
 
-  response = await patch(baseUrl, "/api/admin/committee-memberships/membership-maya-student-affairs", "user-admin-elena", {
-    committeeId: "committee-academic-affairs",
+  response = await patch(baseUrl, "/api/admin/committee-memberships/membership-maya-campus-life", "user-admin-elena", {
+    committeeId: "committee-academics",
   });
   assert.equal(response.status, 400);
   assert.equal(response.body.error, "Correction reason is required.");
 
-  response = await patch(baseUrl, "/api/admin/committee-memberships/membership-maya-student-affairs", "user-admin-elena", {
-    committeeId: "committee-academic-affairs",
+  response = await patch(baseUrl, "/api/admin/committee-memberships/membership-maya-campus-life", "user-admin-elena", {
+    committeeId: "committee-academics",
     reason: "Correcting assigned committee after records review.",
   });
   assert.equal(response.status, 200);
-  assert.equal(response.body.committee_id, "committee-academic-affairs");
-  assert.equal(countAuditRows("committee_membership.corrected", "membership-maya-student-affairs"), 1);
+  assert.equal(response.body.committee_id, "committee-academics");
+  assert.equal(countAuditRows("committee_membership.corrected", "membership-maya-campus-life"), 1);
 
   response = await post(baseUrl, "/api/vote-sessions/vote-test-1/votes", "user-senator-maya", { choice: "Yes" });
   assert.equal(response.status, 201);

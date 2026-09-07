@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node scripts/serve-static.js",
     "api": "node api/server.js",
-    "validate": "npm run validate:milestone1 && npm run validate:milestone2 && npm run validate:milestone3 && npm run validate:milestone4 && npm run validate:milestone5 && npm run validate:milestone6 && npm run validate:milestone7 && npm run validate:api",
+    "pilot": "node --env-file=.env api/server.js",
+    "validate": "npm run validate:milestone1 && npm run validate:milestone2 && npm run validate:milestone3 && npm run validate:milestone4 && npm run validate:milestone5 && npm run validate:milestone6 && npm run validate:milestone7 && npm run validate:pages && npm run validate:legacy-api && npm run validate:api && npm run validate:postgres && npm run validate:integration && npm run validate:pilot-ui && npm run validate:documents && npm run validate:voting && npm run validate:sessions && npm run validate:launch && npm run validate:voting-http",
     "validate:milestone1": "node scripts/validate-milestone-1.js",
     "validate:milestone2": "node scripts/validate-milestone-2.js",
     "validate:milestone3": "node scripts/validate-milestone-3.js",
@@ -14,10 +15,28 @@
     "validate:milestone5": "node scripts/validate-milestone-5.js",
     "validate:milestone6": "node scripts/validate-milestone-6.js",
     "validate:milestone7": "node scripts/validate-milestone-7.js",
-    "validate:api": "node --no-warnings scripts/validate-api-backend.js",
-    "test": "npm run validate"
+    "validate:pages": "node scripts/validate-page-architecture.js",
+    "validate:legacy-api": "node --no-warnings scripts/validate-api-backend.js",
+    "validate:api": "node scripts/test-pilot-api.js",
+    "validate:postgres": "node scripts/test-postgres.js",
+    "validate:integration": "node scripts/test-pilot-integration.js",
+    "validate:pilot-ui": "node --test scripts/test-pilot-frontend.js",
+    "validate:documents": "node scripts/validate-document-backup.js",
+    "test": "npm run validate",
+    "validate:voting": "node scripts/test-meeting-voting.js",
+    "validate:sessions": "node scripts/test-sessions.js",
+    "validate:launch": "node --test scripts/test-launch-tools.js",
+    "validate:voting-http": "node scripts/test-voting-http.js",
+    "validate:concurrency": "node scripts/test-voting-http.js --postgres"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   },
   "dependencies": {
     "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "pg": "^8.23.0"
   }
 }

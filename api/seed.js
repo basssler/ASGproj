@@ -35,7 +35,7 @@ export function seedDatabase(db) {
       run(db, "INSERT INTO meetings VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", meeting.id, meeting.title, meeting.meetingDate, meeting.startTime, meeting.location, meeting.status, meeting.agendaPublishedAt, meeting.quorumRequired, meeting.senatorsPresentCount, meeting.createdAt, meeting.updatedAt);
     }
     for (const bill of bills) {
-      run(db, "INSERT INTO bills VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", bill.id, bill.billNumber, bill.title, bill.billType, bill.sponsorSenatorProfileId, bill.assignedCommitteeId, bill.status, bill.currentRevisionId, bill.firstReadingMeetingId, bill.secondReadingMeetingId, bill.committeeReportId, bill.finalResult, bill.publicRecordPublishedAt ?? null, bill.createdAt, bill.updatedAt);
+      run(db, "INSERT INTO bills VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", bill.id, bill.billNumber, bill.session, bill.title, bill.billType, bill.sponsorSenatorProfileId, bill.assignedCommitteeId, bill.status, bill.currentRevisionId, bill.firstReadingMeetingId, bill.secondReadingMeetingId, bill.committeeReportId, bill.finalResult, bill.publicRecordPublishedAt ?? null, bill.createdAt, bill.updatedAt);
     }
     for (const revision of billRevisions) {
       run(db, "INSERT INTO bill_revisions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", revision.id, revision.billId, revision.revisionNumber, revision.documentUrl, revision.plainEnglishSummary, revision.changeSummary, revision.notesToReviewers, revision.createdByUserId, revision.acceptedForFirstReadingAt, revision.createdAt);
@@ -44,7 +44,7 @@ export function seedDatabase(db) {
       run(db, "INSERT INTO bill_status_events VALUES (?, ?, ?, ?, ?, ?, ?, ?)", event.id, event.billId, event.fromStatus, event.toStatus, event.actorUserId, event.reason, event.notes, event.createdAt);
     }
     for (const report of committeeReports) {
-      run(db, "INSERT INTO committee_reports VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", report.id, report.billId, report.committeeId, report.reportTitle, report.recommendation, report.reportText, report.amendmentsSummary, report.status, report.submittedByUserId, report.submittedAt, report.deliveredBeforeSecondReadingAt, report.createdAt, report.updatedAt);
+      run(db, "INSERT INTO committee_reports VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", report.id, report.billId, report.committeeId, report.meetingId ?? null, report.reportTitle, report.recommendation, report.committeeYesCount || 0, report.committeeNoCount || 0, report.committeeAbstainCount || 0, report.reportText, report.amendmentsSummary, report.status, report.submittedByUserId, report.submittedAt, report.deliveredBeforeSecondReadingAt, report.createdAt, report.updatedAt);
     }
     for (const item of agendaItems) {
       run(db, "INSERT INTO agenda_items VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", item.id, item.meetingId, item.billId, item.section, item.motionText, item.orderIndex, item.status, item.notes, item.createdAt, item.updatedAt);

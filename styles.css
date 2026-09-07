@@ -35,6 +35,37 @@ body {
   color: var(--text);
   font-family: "Public Sans", Arial, sans-serif;
   line-height: 1.5;
+  font-size: 16px;
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  outline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid #2364aa;
+}
+
+.skip-link {
+  background: #fff;
+  border: 2px solid var(--primary);
+  border-radius: 6px;
+  color: var(--primary);
+  font-weight: 800;
+  left: 12px;
+  padding: 10px 14px;
+  position: fixed;
+  top: -80px;
+  transition: top 120ms ease;
+  z-index: 200;
+}
+
+.skip-link:focus {
+  top: 12px;
 }
 
 button,
@@ -88,6 +119,16 @@ textarea {
   display: flex;
   gap: 14px;
   padding: 0 24px;
+}
+
+.sidebar-brand-row {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.sidebar-overlay {
+  display: none;
 }
 
 .seal {
@@ -219,6 +260,30 @@ textarea {
   color: var(--muted);
 }
 
+.icon-button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px;
+}
+
+.icon-button.mobile-menu,
+.icon-button.sidebar-close {
+  display: none;
+}
+
+.topbar-public-link {
+  color: var(--primary);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 .support-link {
   border-left: 1px solid rgba(223, 191, 191, 0.75);
   font-weight: 700;
@@ -234,7 +299,7 @@ textarea {
 
 .field-label {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -270,6 +335,14 @@ textarea {
   max-width: 1280px;
   padding: 32px 24px 56px;
   width: 100%;
+}
+
+.site-footer {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: auto;
+  padding: 0 24px 28px;
+  text-align: center;
 }
 
 .dashboard {
@@ -376,6 +449,18 @@ textarea {
   overflow: hidden;
   padding: 20px;
   position: relative;
+}
+
+.context-card-link {
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.context-card-link:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
 }
 
 .accent-card {
@@ -611,6 +696,110 @@ textarea {
 .form-field {
   display: grid;
   gap: 6px;
+}
+
+.field-help {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.check-field {
+  align-items: start;
+  background: var(--card-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+}
+
+.check-field input {
+  height: 18px;
+  margin: 2px 0 0;
+  width: 18px;
+}
+
+.procedure-callout,
+.submission-context {
+  align-items: start;
+  background: #fff7f8;
+  border: 1px solid var(--border-soft);
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+}
+
+.procedure-callout {
+  margin-bottom: 18px;
+}
+
+.procedure-callout h2,
+.procedure-callout p {
+  margin: 0;
+}
+
+.procedure-callout h2 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.procedure-callout-icon {
+  color: var(--primary);
+}
+
+.submission-context {
+  color: var(--text-variant);
+}
+
+.hold-fields {
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 14px;
+}
+
+.hold-fields[hidden] {
+  display: none;
+}
+
+.hold-fields legend {
+  color: var(--primary);
+  font-weight: 800;
+  padding: 0 6px;
+}
+
+.form-section-heading {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 4px;
+}
+
+.text-button {
+  background: transparent;
+  border: 0;
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 800;
+  min-height: 44px;
+  padding: 4px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mini-list-link {
+  color: inherit;
+  display: grid;
+  gap: 2px;
+  text-decoration: none;
+}
+
+.mini-list-link:hover strong {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .form-field-wide {
@@ -992,7 +1181,7 @@ textarea {
 }
 
 .bill-detail-grid {
-  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   margin: 0 20px 20px;
 }
 
@@ -1567,14 +1756,41 @@ textarea {
 
 @media (max-width: 860px) {
   .sidebar {
-    display: none;
+    box-shadow: 12px 0 28px rgba(0, 0, 0, 0.18);
+    display: flex;
+    transform: translateX(-110%);
+    transition: transform 180ms ease;
+    z-index: 100;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .icon-button.sidebar-close {
+    display: inline-flex;
+    margin-right: 10px;
+  }
+
+  .sidebar-overlay {
+    background: rgba(20, 20, 20, 0.42);
+    border: 0;
+    height: 100%;
+    inset: 0;
+    position: fixed;
+    width: 100%;
+    z-index: 90;
+  }
+
+  .sidebar-overlay.open {
+    display: block;
   }
 
   .content-shell {
     margin-left: 0;
   }
 
-  .mobile-menu {
+  .icon-button.mobile-menu {
     display: inline-flex;
   }
 
@@ -1622,6 +1838,19 @@ textarea {
     display: grid;
   }
 
+  .topbar-actions {
+    justify-content: stretch;
+  }
+
+  .topbar-public-link {
+    display: none;
+  }
+
+  .user-switcher {
+    min-width: 100%;
+    width: 100%;
+  }
+
   .topbar-title {
     font-size: 20px;
   }
@@ -1645,6 +1874,10 @@ textarea {
     grid-template-columns: 1fr;
   }
 
+  .hold-fields {
+    grid-template-columns: 1fr;
+  }
+
   .bill-detail-title,
   .public-portal-hero h1 {
     font-size: 28px;
@@ -1656,6 +1889,21 @@ textarea {
 
   .agenda-meta {
     align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -1692,3 +1940,37 @@ textarea {
   width: 100%;
 }
 
+/* Supabase pilot uses the existing portal design with isolated live-data views. */
+.pilot-mode,
+.demo-mode-banner {
+  background: var(--primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 16px;
+}
+.pilot-mode { border-radius: 8px; margin: 0 0 24px; }
+.demo-mode-banner { position: sticky; top: 0; z-index: 150; text-align: center; }
+body:has(.demo-mode-banner) .sidebar { top: 40px; height: calc(100vh - 40px); }
+.pilot-card { margin-top: 20px; padding-bottom: 18px; }
+.pilot-card .card-header { padding-top: 18px; }
+.pilot-card > .form-grid { margin: 0; }
+.pilot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.pilot-form-stack { display: grid; gap: 14px; }
+.pilot-form-stack[hidden] { display: none; }
+.pilot-identity { color: var(--muted); font-size: 12px; max-width: 260px; }
+.pilot-shell .topbar-title { font-size: 20px; }
+.pilot-shell .topbar { height: auto; min-height: 64px; padding-top: 12px; padding-bottom: 12px; }
+.pilot-search { margin: 20px 0; max-width: 600px; }
+.pilot-prose { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pilot-record { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 12px; }
+.pilot-record h3 { font-size: 16px; }
+.pilot-timeline { padding-left: 24px; }
+.pilot-timeline > li { margin-bottom: 14px; padding-left: 4px; }
+.pilot-shell .form-actions button:disabled { cursor: wait; }
+@media (max-width: 860px) {
+  .pilot-nav-open .sidebar { transform: translateX(0); }
+  .pilot-nav-open .sidebar-overlay { display: block; }
+  .pilot-grid { grid-template-columns: 1fr; }
+  .pilot-identity { display: none; }
+}

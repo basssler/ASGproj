@@ -1,7 +1,17 @@
 # Product Requirements
 
+## First-meeting release — current scope
+
+The approved first-meeting plan supersedes the pre-voting scope below: implement ordinary legislative roll-call voting, attendance, restricted Chair tie ballots, manual close, Chair certification/publication, audited corrections, persistent browser sessions, manual invitation provisioning, and Render Free deployment preparation. Hosted use remains gated on owner security/account actions and the real rehearsal. See `docs/13_first_meeting_launch.md`. Earlier scope descriptions below are historical.
+
+## Current Backend Milestone — 2026-09-04
+
+The authorized backend milestone implements the pre-voting workflow with Supabase PostgreSQL and Supabase Auth while preserving the original static demonstration separately. Versioned migrations, private tables/RPC authorization, server-controlled roles/eligibility, immutable revisions/reports, atomic status/audit records, accepted public copies, and the pilot frontend are local implementation work. No remote Supabase project, SMTP service, application deployment, university SSO, IT approval, or paid service is implied. Setup and hosted acceptance remain in `docs/12_supabase_pilot_runbook.md`.
+
+This expands the original frontend-only scope below through Second Reading scheduling and pending vote preparation. Production live voting, ballot submission, real-time transport, final vote publication, and integration with Kevin Deepak's separate ASG Service Portal remain excluded. Existing mock voting/publication features do not become pilot features because their frontend regression tests pass.
+
 ## MVP Scope
-The MVP is a frontend/mock-data product that demonstrates the ASG Senate legislative workflow from senator onboarding through vote preparation. Live voting, public vote records, and public archive work remain later milestones.
+The original frontend/mock-data product demonstrates the ASG Senate legislative workflow from Senator onboarding through public record publication. The current backend milestone adds authentication and SQL persistence for the pre-voting portion. Realtime transport and production hosting remain separate work.
 
 It should cover:
 
@@ -20,8 +30,7 @@ It should cover:
 
 ## Out Of Scope For Current MVP Pass
 - Production University SSO
-- Production database and realtime backend
-- Supabase integration
+- Production deployment and realtime backend (Supabase pilot persistence is implemented locally)
 - Automated document parsing
 - Full minutes generation
 - Complex parliamentary automation
@@ -68,8 +77,9 @@ Can view public-safe records only. Public viewers cannot access private drafts, 
 | Refer to committee | No | No | Yes | No | If explicitly delegated later | No |
 | Submit committee report | If committee chair by assignment | If assigned committee chair | If assigned committee chair | If assigned committee chair | If explicitly delegated later | No |
 | Schedule Second Reading/vote | No | No | Yes | No | If explicitly delegated later | No |
-| Open/close vote | Later milestone | Later milestone | Later milestone | Later milestone | Later milestone | No |
-| Cast vote | Later milestone | Later milestone | Later milestone | Later milestone | Later milestone | No |
+| Open/close vote | No | No | Yes | No | No | No |
+| Cast vote | Yes | Yes | Only when the tie exception is authorized | Yes | No | No |
+| Publish eligible closed record | No | No | Yes | No | Yes | No |
 
 ## Core Features
 - Authentication and role scaffolding
@@ -86,8 +96,13 @@ Can view public-safe records only. Public viewers cannot access private drafts, 
 - Committee report submission
 - Meeting agenda
 - Second Reading/vote scheduling
-- Pending vote-session shell only
+- Scheduled and live vote-session controls
+- Closed vote totals and roll-call records
+- Public vote display with open-vote privacy
+- Public legislative journal and record publication
 - Audit log placeholders for sensitive actions
+
+The static demonstration uses mock data. The separate pilot uses the Supabase persistence and enforcement contract described in `docs/11_backend_readiness_handoff.md` and the concrete setup/continuity runbook in `docs/12_supabase_pilot_runbook.md`.
 
 ## Public vs Private Data Rules
 
@@ -116,6 +131,8 @@ Can view public-safe records only. Public viewers cannot access private drafts, 
 - First Reading does not require a committee report.
 - Committee report is required before Second Reading/vote scheduling.
 - Committee recommendations must be Pass, Pass with Amendments, Do Not Pass, or Hold.
-- Scheduled vote shells must not open voting.
+- A vote may open only from an eligible scheduled session and only through the Chair of Senate control.
+- Public totals and individual choices must remain hidden while a vote is open.
+- The Chair may vote only when the tie exception is authorized, except by secret ballot.
 - Workflow statuses must stay consistent with `docs/02_asg_legislative_workflow.md`.
 - Governance assumptions must be logged in `docs/08_decision_log.md`.

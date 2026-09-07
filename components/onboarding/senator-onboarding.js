@@ -8,7 +8,7 @@ export function renderSenatorOnboarding({ user, senatorProfile, membership }) {
         <div class="card-header">
           <div>
             <p class="eyebrow">Senator Onboarding</p>
-            <h2 class="card-title">No senator profile</h2>
+            <h1 class="card-title">No senator profile</h1>
             <p class="card-copy">This user does not have a Senate profile in the mock data.</p>
           </div>
         </div>
@@ -26,7 +26,7 @@ export function renderSenatorOnboarding({ user, senatorProfile, membership }) {
       <div class="card-header">
         <div>
           <p class="eyebrow">Senator Onboarding</p>
-          <h2 class="card-title">Confirm Assigned Committee</h2>
+          <h1 class="card-title">Confirm Assigned Committee</h1>
           <p class="card-copy">Confirm the committee you have already been assigned to.</p>
         </div>
         <span class="chip ${isActive ? "chip-success" : "chip-danger"}">
@@ -61,7 +61,7 @@ export function renderSenatorOnboarding({ user, senatorProfile, membership }) {
                     ${votingEligible ? "Voting eligible" : "Voting blocked"}
                   </span>
                   <span class="chip ${submissionEligible ? "chip-info" : "chip-warning"}">
-                    Bill submission: future milestone
+                    Bill submission: ${submissionEligible ? "eligible" : "not eligible"}
                   </span>
                 </div>
                 <div style="margin-top: 16px;">
@@ -95,7 +95,7 @@ function detail(label, value) {
   `;
 }
 
-function formatConfirmationStatus(status) {
+export function formatConfirmationStatus(status) {
   const labels = {
     pending_confirmation: "Pending confirmation",
     self_confirmed: "Self confirmed",

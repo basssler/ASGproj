@@ -1,6 +1,16 @@
 # QA Test Plan
 
+## First-meeting release checks
+
+`npm test` includes the earlier workflow suite plus voting, session cookie/CSRF/refresh/logout, roster validation, and logical database/document restore checks. `npm run validate:voting-http` covers 51 synthetic concurrent HTTP ballots and a close race. `npm run validate:concurrency` requires a new disposable localhost PostgreSQL 17 database and exercises independent connections; it refuses remote databases. Hosted Auth, direct PostgREST privacy, real roster capacity, campus Wi-Fi, phones/projector, and an actual export/restore are required before official use. Evidence and owner checkpoints are in `docs/13_first_meeting_launch.md`.
+
 Run QA by milestone and preserve regression tests for prior milestones.
+
+## Supabase Pre-Voting Backend (2026-09-04)
+
+Run `npm test`. The runtime API tests verify Auth transport/error handling and every internal route using local identity fixtures; the 20 PostgreSQL-engine checks execute the actual migration, permissions, workflow prerequisites, atomic rollback/audit, duplicate/version conflicts, and logical restore. Nine HTTP-to-PostgreSQL integration scenarios verify the complete pre-voting path through Express. Fifteen frontend tests cover transport, invitation handling, workflow controls, privacy, explicit demo separation, and save/navigation feedback. Document archive tests verify copied bytes, checksums, missing files, inventory, and private/public metadata.
+
+These local tests do not verify a hosted Supabase project, real email/invitation delivery, PostgREST/JWT configuration, separate-connection lock contention, or the full managed-database backup restore. Complete the [hosted acceptance gate](12_supabase_pilot_runbook.md#hosted-acceptance-gate) before a controlled pilot. Static Milestones 5–7 are demonstration regression checks only; their voting actions have no pilot API routes.
 
 ## Auth And Roles
 - User can load with Senator, Committee Chair, Chair of Senate, Pro Tempore, Admin, and Public Viewer roles.
@@ -19,7 +29,7 @@ Run QA by milestone and preserve regression tests for prior milestones.
 
 ## Bill Submission
 - Active senator submits a bill draft with required fields.
-- Missing title, sponsor, committee, or summary blocks submission.
+- Missing title, different current Senator sponsor, author, required attestations, document URL, or summary blocks submission. A bill committee and bill number remain unset until their authorized later stages.
 - Submitted bill enters Draft Submitted.
 - Public viewers and inactive senators cannot submit.
 
@@ -30,13 +40,16 @@ Run QA by milestone and preserve regression tests for prior milestones.
 - Chair of Senate can accept/reject a bill for First Reading.
 - Rejection without notes fails.
 - Rejection with notes succeeds.
-- Sponsor can resubmit a rejected bill.
+- A Senator author can resubmit a rejected bill; sponsorship alone does not grant resubmission authority.
 - Resubmission awaits Pro Tempore filing.
 - Rejected drafts and rejection notes remain private.
+- Rejected drafts are visible to the Pro Tempore for revision follow-up.
 - Old `Under Chair/Pro Tempore Review` status is not used in new mock data or UI.
 
 ## First Reading
 - Accepted bill can be scheduled for First Reading.
+- Chair selects an existing Senate meeting/date when scheduling First Reading.
+- First Reading schedule UI does not silently select the next scheduled meeting.
 - Bill not Accepted for First Reading cannot be scheduled for First Reading.
 - Scheduled First Reading can be completed.
 - First Reading completion creates status event and audit placeholder.
@@ -47,12 +60,16 @@ Run QA by milestone and preserve regression tests for prior milestones.
 - Committee Report Pending status appears after referral.
 - Committee report can only be submitted after referral.
 - Committee chair can submit report for the relevant committee.
+- Committee report form records committee Yes, No, and Abstain totals.
+- Committee report page renders a generated report preview/template from structured fields.
 - Recommendation must support Pass, Pass with Amendments, Do Not Pass, and Hold.
 - Committee report is required before Second Reading/vote scheduling.
 
 ## Meeting Agenda
 - Agenda shows meeting title, date/time/location, agenda published status, quorum requirement, and empty states.
-- Agenda sections include Call to Order, Roll Call, Approval of Minutes, Special Orders, Public Comment, Old Business, New Business, First Readings, Committee Reports, Second Readings / Scheduled Votes, Announcements, and Adjournment.
+- Agenda sections follow the complete adopted order from Call to Order through Adjournment.
+- First Reading, committee report, and Second Reading/vote render as item kinds inside Old Business or New Business, not as invented top-level sections.
+- Preliminary and official agenda publication timestamps are visible; the official deadline is at least 12 hours before the meeting.
 - First Reading items, Committee Report items, and Second Reading/Scheduled Vote items render with bill status chips.
 
 ## Second Reading / Vote Scheduling
@@ -76,10 +93,13 @@ Run QA by milestone and preserve regression tests for prior milestones.
 - One current vote per senator per vote session is maintained.
 - Vote changes are allowed while open for MVP.
 - Closing a vote calculates Yes, No, Abstain, and Present totals.
+- Quorum is calculated as `Math.floor(senatorsOnRoll / 2) + 1`.
+- Passage requires quorum and Yes votes greater than No votes; abstentions are recorded but do not count toward passage.
 - No Public Record Published status is created until the public archive milestone.
 
 ## Public Archive
 - Rejected private drafts do not appear.
+- Public archive can filter public records by legislative session.
 - Public archive publishes only final public records in a later milestone.
 
 ## Admin Controls

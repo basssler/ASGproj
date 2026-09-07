@@ -1,7 +1,8 @@
 import { findCommitteeById } from "../../lib/mock/committees.js";
 import { findSenatorById } from "../../lib/mock/senators.js";
-import { getVisibleBillsForUser } from "../../lib/workflow.js";
+import { getVisibleBillsForUser, hasActiveCommitteeReferral } from "../../lib/workflow.js";
 import { getPublicBillRecords } from "../../lib/public-records.js";
+import { escapeHtml } from "../../lib/html.js";
 import { statusChipClass } from "../legislation/legislation-tracker.js";
 
 export function renderPublicPortalHome({ user }) {
@@ -13,8 +14,8 @@ export function renderPublicPortalHome({ user }) {
       <div class="public-portal-hero">
         <div>
           <p class="eyebrow">Public Portal</p>
-          <h1>Public Governance Dashboard</h1>
-          <p>Access public-safe legislation, committee information, meeting context, and published voting records.</p>
+          <h1>ASG Senate Public Record</h1>
+          <p>Follow accepted legislation from First Reading through final action, view public vote status, and search published roll-call records.</p>
         </div>
         <div class="public-seal" aria-hidden="true">
           <span class="material-symbols-outlined">account_balance</span>
@@ -24,7 +25,7 @@ export function renderPublicPortalHome({ user }) {
         <section class="panel-card">
           <div class="section-heading-row">
             <h2 class="section-title">Active Legislation</h2>
-            <a href="#legislation">View all</a>
+            <a href="#/public/legislation">View all legislation</a>
           </div>
           <div class="mini-list">
             ${
@@ -37,12 +38,12 @@ export function renderPublicPortalHome({ user }) {
         <section class="panel-card">
           <div class="section-heading-row">
             <h2 class="section-title">Published Vote Records</h2>
-            <a href="#public-archive">Archive</a>
+            <a href="#/public/archive">Search records</a>
           </div>
           <div class="mini-list">
             ${
               publicRecords.length
-                ? publicRecords.map((record) => `<div><strong>${record.billNumber}</strong><span>${record.finalResult} - ${record.title}</span></div>`).join("")
+                ? publicRecords.map((record) => `<div><a class="mini-list-link" href="#/public/bills/${escapeHtml(record.billId)}"><strong>${escapeHtml(record.billNumber)}</strong><span>${escapeHtml(record.finalResult)} · ${escapeHtml(record.title)}</span></a></div>`).join("")
                 : `<div class="empty-state">No public bill records have been published yet.</div>`
             }
           </div>
@@ -54,13 +55,15 @@ export function renderPublicPortalHome({ user }) {
 
 function renderPublicBill(bill) {
   const sponsor = findSenatorById(bill.sponsorSenatorProfileId);
-  const committee = findCommitteeById(bill.assignedCommitteeId);
+  const committee = hasActiveCommitteeReferral(bill) ? findCommitteeById(bill.assignedCommitteeId) : null;
 
   return `
     <div>
-      <strong>${bill.billNumber}: ${bill.title}</strong>
-      <span>${sponsor ? `${sponsor.firstName} ${sponsor.lastName}` : "Unknown sponsor"} - ${committee?.name || "No committee"}</span>
-      <span class="chip ${statusChipClass(bill.status)}">${bill.status}</span>
+      <a class="mini-list-link" href="#/public/legislation/${escapeHtml(bill.id)}">
+        <strong>${escapeHtml(bill.billNumber || "Number pending")}: ${escapeHtml(bill.title)}</strong>
+        <span>${escapeHtml(sponsor ? `${sponsor.firstName} ${sponsor.lastName}` : "Sponsor not recorded")} · ${escapeHtml(committee?.name || "Not yet referred")}</span>
+      </a>
+      <span class="chip ${statusChipClass(bill.status)}">${escapeHtml(bill.status)}</span>
     </div>
   `;
 }

@@ -67,6 +67,7 @@ export type BillStatus =
 export interface Bill {
   id: string;
   billNumber: string;
+  session: string;
   title: string;
   billType: string;
   sponsorSenatorProfileId: string;
@@ -124,8 +125,12 @@ export interface CommitteeReport {
   id: string;
   billId: string;
   committeeId: string;
+  meetingId: string | null;
   reportTitle: string;
   recommendation: string;
+  committeeYesCount: number;
+  committeeNoCount: number;
+  committeeAbstainCount: number;
   reportText: string;
   amendmentsSummary: string;
   status: CommitteeReportStatus;

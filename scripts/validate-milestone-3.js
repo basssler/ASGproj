@@ -42,8 +42,12 @@ function acceptedBillFixture(title) {
     senatorProfile,
     title,
     billType: "Resolution",
-    assignedCommitteeId: membership.committeeId,
+    sponsorSenatorProfileId: "senator-amara",
     plainEnglishSummary: `${title} validation summary.`,
+    documentUrl: "https://example.edu/validation-first-reading",
+    citationsConfirmed: true,
+    undergraduateScopeConfirmed: true,
+    submissionMethod: "Online platform",
   });
   assert(draft.ok, `${title}: draft should be created.`);
   const filed = fileBillByProTempore({ user: jacksonUser, billId: draft.bill.id });
@@ -114,7 +118,7 @@ assert(
 const referral = referBillToCommittee({
   user: luisUser,
   billId: acceptedBill.id,
-  committeeId: acceptedBill.assignedCommitteeId,
+  committeeId: "committee-campus-life",
 });
 assert(referral.ok, "Chair can refer bill to committee after First Reading.");
 assert(referral.bill.status === "Committee Report Pending", "Referral should move bill to Committee Report Pending.");
@@ -134,11 +138,11 @@ assert(detailHtml.includes("Committee Report Pending"), "Bill detail should show
 
 const reportPageHtml = renderCommitteeReportPage({ user: luisUser, bill: acceptedBill });
 assert(reportPageHtml.includes("before Second Reading"), "Report page should place reports before Second Reading.");
-assert(reportPageHtml.includes("No committee report has been submitted yet."), "Report page should show no-report empty state.");
+assert(reportPageHtml.includes("No committee report has been recorded."), "Report page should show no-report empty state.");
 
 const directoryHtml = renderCommitteeDirectory({ user: luisUser });
 assert(directoryHtml.includes("Committee reports"), "Committee directory should include committee report count label.");
-assert(directoryHtml.includes("Student Affairs Committee"), "Committee directory should still render committee names.");
+assert(directoryHtml.includes("Campus Life"), "Committee directory should render the adopted standing committee names.");
 
 const publicDetail = renderBillDetail({ user: publicUser, selectedBillId: acceptedBill.id });
 assert(publicDetail.includes("Committee Report"), "Public-safe detail can show report section for public-safe bill.");

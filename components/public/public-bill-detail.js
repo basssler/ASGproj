@@ -1,5 +1,6 @@
 import { getPublicBillRecordByBillId, getPublicBillRecords } from "../../lib/public-records.js";
 import { formatDate } from "../legislation/legislation-tracker.js";
+import { escapeHtml } from "../../lib/html.js";
 
 export function renderPublicBillDetail({ billId } = {}) {
   const record = billId ? getPublicBillRecordByBillId(billId) : getPublicBillRecords()[0];
@@ -10,7 +11,7 @@ export function renderPublicBillDetail({ billId } = {}) {
         <div class="card-header">
           <div>
             <p class="eyebrow">Public Record</p>
-            <h2 class="card-title">No Published Record Selected</h2>
+            <h1 class="card-title">No Published Record Selected</h1>
             <p class="card-copy">Published final records will appear here after authorized publication.</p>
           </div>
         </div>
@@ -20,21 +21,21 @@ export function renderPublicBillDetail({ billId } = {}) {
   }
 
   return `
-    <article class="card public-record-card" data-testid="public-bill-detail" id="public-bill-detail" data-public-record-id="${record.id}">
+    <article class="card public-record-card" data-testid="public-bill-detail" id="public-bill-detail" data-public-record-id="${escapeHtml(record.id)}">
       <div class="card-header">
         <div>
           <p class="eyebrow">Public Record</p>
-          <h2 class="card-title">${record.billNumber}: ${record.title}</h2>
-          <p class="card-copy">${record.sponsor} - ${record.committee}</p>
+          <h1 class="card-title">${escapeHtml(record.billNumber)}: ${escapeHtml(record.title)}</h1>
+          <p class="card-copy">${escapeHtml(record.sponsor)} · ${escapeHtml(record.committee)}</p>
         </div>
-        <span class="chip ${record.finalResult === "Passed" ? "chip-success" : "chip-danger"}">${record.finalResult}</span>
+        <span class="chip ${record.finalResult === "Passed" ? "chip-success" : "chip-danger"}">${escapeHtml(record.finalResult)}</span>
       </div>
 
       <div class="public-record-bento">
         <section class="result-summary-card">
           <p class="eyebrow">Final Result</p>
-          <strong>${record.finalResult}</strong>
-          <span>${record.publicStatus}</span>
+          <strong>${escapeHtml(record.finalResult)}</strong>
+          <span>${escapeHtml(record.publicStatus)}</span>
         </section>
         <section class="result-totals-card">
           ${resultStat("Yes", record.voteTotals.yesCount, "success")}
@@ -46,6 +47,7 @@ export function renderPublicBillDetail({ billId } = {}) {
 
       <dl class="details-grid">
         ${detail("Published", formatDate(record.publishedAt))}
+        ${detail("Session", record.session || "No session")}
         ${detail("Closed", record.closedAt ? formatDate(record.closedAt) : "Not recorded")}
         ${detail("Vote reference", record.voteSessionId)}
         ${detail("Quorum", record.voteTotals.quorumMet ? "Met" : "Not met")}
@@ -53,7 +55,7 @@ export function renderPublicBillDetail({ billId } = {}) {
 
       <section class="panel-card">
         <h3 class="section-title">Public Summary</h3>
-        <p class="body-copy">${record.summary}</p>
+        <p class="body-copy">${escapeHtml(record.summary)}</p>
       </section>
 
       <section class="report-panel">
@@ -72,8 +74,8 @@ export function renderPublicBillDetail({ billId } = {}) {
         record.committeeReportRecommendation
           ? `<section class="report-panel">
               <h3 class="section-title">Committee Report Recommendation</h3>
-              <p class="body-copy"><strong>${record.committeeReportRecommendation}</strong></p>
-              <p class="body-copy">${record.committeeReportSummary}</p>
+              <p class="body-copy"><strong>${escapeHtml(record.committeeReportRecommendation)}</strong></p>
+              <p class="body-copy">${escapeHtml(record.committeeReportSummary)}</p>
             </section>`
           : ""
       }
@@ -94,10 +96,10 @@ export function renderPublicBillDetail({ billId } = {}) {
             <tbody>
               ${record.rollCall.map((item) => `
                 <tr>
-                  <td>${item.displayName}</td>
-                  <td>${item.constituency}</td>
-                  <td>${item.committee}</td>
-                  <td>${item.choice}</td>
+                  <td>${escapeHtml(item.displayName)}</td>
+                  <td>${escapeHtml(item.constituency)}</td>
+                  <td>${escapeHtml(item.committee)}</td>
+                  <td>${escapeHtml(item.choice)}</td>
                   <td>${formatDate(item.submittedAt)}</td>
                 </tr>
               `).join("")}
@@ -107,8 +109,8 @@ export function renderPublicBillDetail({ billId } = {}) {
       </section>
 
       <section class="note">
-        <h3 class="section-title">Certification Placeholder</h3>
-        <p class="body-copy">Published by ${record.publishedByUserId} on ${formatDate(record.publishedAt)}. Formal certification workflow remains a later hardening item.</p>
+          <h3 class="section-title">Record Certification</h3>
+        <p class="body-copy">Published on ${formatDate(record.publishedAt)} by an authorized Senate operator. Any correction must preserve the original record and include an audit reason.</p>
       </section>
     </article>
   `;
@@ -117,8 +119,8 @@ export function renderPublicBillDetail({ billId } = {}) {
 function detail(label, value) {
   return `
     <div class="detail">
-      <dt>${label}</dt>
-      <dd>${value}</dd>
+      <dt>${escapeHtml(label)}</dt>
+      <dd>${escapeHtml(value)}</dd>
     </div>
   `;
 }

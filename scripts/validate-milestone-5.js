@@ -23,6 +23,7 @@ import {
 } from "../lib/workflow.js";
 import {
   calculateQuorum,
+  calculateQuorumRequired,
   calculateVoteTotals,
   castVote,
   changeVote,
@@ -57,28 +58,35 @@ function scheduledVoteFixture(title) {
     senatorProfile,
     title,
     billType: "Bill",
-    assignedCommitteeId: membership.committeeId,
+    sponsorSenatorProfileId: "senator-amara",
     plainEnglishSummary: `${title} validation summary.`,
+    documentUrl: "https://example.edu/validation-live-vote",
+    citationsConfirmed: true,
+    undergraduateScopeConfirmed: true,
+    submissionMethod: "Online platform",
   });
   assert(draft.ok, `${title}: draft created.`);
   assert(fileBillByProTempore({ user: jacksonUser, billId: draft.bill.id }).ok, `${title}: filed.`);
   assert(acceptBillForFirstReadingByChair({ user: luisUser, billId: draft.bill.id }).ok, `${title}: accepted.`);
-  assert(scheduleFirstReading({ user: luisUser, billId: draft.bill.id, meetingId: "meeting-2026-05-28" }).ok, `${title}: first reading scheduled.`);
+  assert(scheduleFirstReading({ user: luisUser, billId: draft.bill.id, meetingId: "meeting-2026-09-08" }).ok, `${title}: first reading scheduled.`);
   assert(completeFirstReading({ user: luisUser, billId: draft.bill.id }).ok, `${title}: first reading complete.`);
-  assert(referBillToCommittee({ user: luisUser, billId: draft.bill.id, committeeId: "committee-student-affairs" }).ok, `${title}: referred.`);
+  assert(referBillToCommittee({ user: luisUser, billId: draft.bill.id, committeeId: "committee-campus-life" }).ok, `${title}: referred.`);
   const report = submitCommitteeReport({
     user: senatorUser,
     billId: draft.bill.id,
     reportTitle: `${title} Committee Report`,
     recommendation: "Pass",
     reportText: "The committee recommends passage.",
+    rationale: "The proposal is ready for Senate consideration.",
+    recommendationWasUnanimous: true,
+    majorityReport: "The committee unanimously recommends passage.",
     amendmentsSummary: "No amendments recommended.",
   });
   assert(report.ok, `${title}: report submitted.`);
   const scheduled = scheduleSecondReadingVote({
     user: luisUser,
     billId: draft.bill.id,
-    meetingId: "meeting-2026-05-28",
+    meetingId: "meeting-2026-09-08",
     motionText: `Motion to pass ${title}.`,
     billRevisionId: draft.bill.currentRevisionId,
     committeeReportId: report.report.id,
@@ -93,10 +101,13 @@ const mayaUser = userById("user-senator-maya");
 const amaraUser = userById("user-chair-amara");
 const inactiveUser = userById("user-inactive-noah");
 const publicUser = userById("user-public");
-const meeting = meetings.find((item) => item.id === "meeting-2026-05-28");
+const meeting = meetings.find((item) => item.id === "meeting-2026-09-08");
 const seededTestSession = findVoteSessionById("vote-test-1");
 const seededMealPlanSession = findVoteSessionById("vote-meal-plan-1");
 const seededParkingSession = findVoteSessionById("vote-parking-safety-1");
+
+assert(calculateQuorumRequired(51) === 26, "Quorum is 26 when 51 senators are on roll.");
+assert(calculateQuorumRequired(49) === 25, "Quorum is 25 when 49 senators are on roll.");
 
 assert(seededTestSession?.status === "Open", "Seeded Test vote is Open for manual QA.");
 assert(seededMealPlanSession?.status === "Pending", "Seeded Meal Plan vote is Pending and clearly not open yet.");
@@ -179,7 +190,7 @@ assert(castVote({ user: mayaUser, voteSessionId: session.id, choice: "Yes" }).ok
 assert(castVote({ user: amaraUser, voteSessionId: session.id, choice: "No" }).ok, "Active eligible senator can vote No.");
 const amaraProfile = findSenatorByUserId(amaraUser.id);
 assert(getCurrentVoteForSenator(session.id, amaraProfile.id).choice === "No", "Senator B can cast their own vote on the same open vote.");
-assert(castVote({ user: luisUser, voteSessionId: session.id, choice: "Abstain" }).ok, "Active eligible senator can vote Abstain.");
+assert(!castVote({ user: luisUser, voteSessionId: session.id, choice: "Abstain" }).ok, "Chair ballot stays locked unless a tie-authorized exception is recorded.");
 assert(castVote({ user: jacksonUser, voteSessionId: session.id, choice: "Present" }).ok, "Active eligible senator can vote Present.");
 assert(!castVote({ user: inactiveUser, voteSessionId: session.id, choice: "Yes" }).ok, "Inactive senator cannot vote.");
 assert(!castVote({ user: publicUser, voteSessionId: session.id, choice: "Yes" }).ok, "Public Viewer cannot vote.");
@@ -194,8 +205,8 @@ assert(
 );
 
 const quorum = calculateQuorum(session.id);
-assert(quorum.quorumRequired === 2, "Quorum uses one-half of the documented mock active senator roll.");
-assert(quorum.quorumMet, "Present and all submitted vote choices count toward quorum participation.");
+assert(quorum.quorumRequired === 3, "The four-person sample roll requires a three-Senator simple majority for quorum.");
+assert(quorum.quorumMet, "All three submitted non-Chair ballots satisfy quorum for the four-person sample roll.");
 
 const closed = closeVoteSession({ user: luisUser, voteSessionId: session.id });
 assert(closed.ok, "Authorized operator can close vote.");
@@ -207,7 +218,7 @@ assert(!changeVote({ user: mayaUser, voteSessionId: session.id, choice: "Yes" })
 const totals = calculateVoteTotals(session.id);
 assert(totals.yesCount === 0, "Changing Maya from Yes removes the original Yes current vote.");
 assert(totals.noCount === 1, "Closing vote calculates No total.");
-assert(totals.abstainCount === 1, "Closing vote calculates Abstain total.");
+assert(totals.abstainCount === 0, "Chair's unauthorized ballot is not counted.");
 assert(totals.presentCount === 2, "Closing vote calculates Present total.");
 assert(closed.voteSession.yesCount === totals.yesCount, "Closed session stores Yes total.");
 assert(closed.voteSession.noCount === totals.noCount, "Closed session stores No total.");

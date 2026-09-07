@@ -122,7 +122,7 @@ assert(!canSeeAdminControls(publicUser), "Public Viewer must not see admin contr
 assert(!canSeeAdminControls(senatorUser), "Senator must not see admin controls");
 assert(canSeeAdminControls(adminUser), "Admin should see admin controls");
 assert(
-  canConfirmOwnCommittee(senatorUser, senatorProfile, senatorMembership),
+  canConfirmOwnCommittee(senatorUser, senatorProfile, { ...senatorMembership, confirmationStatus: "pending_confirmation" }),
   "Senator with pending assignment should be able to confirm own committee",
 );
 assert(!canVoteEventually(inactiveUser, inactiveProfile), "Inactive senator must not be voting eligible");

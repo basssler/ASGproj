@@ -72,20 +72,33 @@ assert(auditLogs.length === auditCountBefore, "Hash navigation must not reset au
 // --- GUARDRAIL 3: Public Viewer Route Guards ---
 globalThis.window.location.hash = "#/dashboard";
 renderApp(rootMock, { currentUserId: publicUser.id });
-assert(globalThis.window.location.hash === "#/public/archive", "Public Viewer must be redirected away from internal dashboard.");
+assert(globalThis.window.location.hash === "#/public", "Public Viewer must be redirected away from internal dashboard.");
 
 globalThis.window.location.hash = "#/admin";
 renderApp(rootMock, { currentUserId: publicUser.id });
-assert(globalThis.window.location.hash === "#/public/archive", "Public Viewer must be redirected away from admin dashboard.");
+assert(globalThis.window.location.hash === "#/public", "Public Viewer must be redirected away from admin dashboard.");
 
 globalThis.window.location.hash = "#/voting/senator";
 renderApp(rootMock, { currentUserId: publicUser.id });
-assert(globalThis.window.location.hash === "#/public/archive", "Public Viewer must be redirected away from senator voting.");
+assert(globalThis.window.location.hash === "#/public", "Public Viewer must be redirected away from senator voting.");
 
 // Public Viewer allowed views
 globalThis.window.location.hash = "#/public/archive";
 renderApp(rootMock, { currentUserId: publicUser.id });
 assert(globalThis.window.location.hash === "#/public/archive", "Public Viewer is allowed to see public archive.");
+
+// Public URLs use the public shell and public-safe visibility even during an internal preview.
+globalThis.window.location.hash = "#/public";
+renderApp(rootMock, { currentUserId: senatorUser.id });
+const internalPublicPreviewHtml = rootMock.innerHTML;
+assert(!internalPublicPreviewHtml.includes('<div class="nav-group-title">Main</div>'), "Public URLs must not expose internal navigation.");
+assert(!internalPublicPreviewHtml.includes('data-action="switch-user"'), "Public URLs must not expose the role preview control.");
+assert(internalPublicPreviewHtml.includes("Return to workspace"), "An internal user previewing the public portal should have an explicit return path.");
+assert(!internalPublicPreviewHtml.includes("Library Extended Hours Bill"), "Rejected drafts must not appear on a public URL.");
+
+globalThis.window.location.hash = "#/public/legislation/bill-library-hours";
+renderApp(rootMock, { currentUserId: senatorUser.id });
+assert(rootMock.innerHTML.includes("This draft is not public."), "A public detail URL must enforce public visibility for rejected drafts.");
 
 
 // --- GUARDRAIL 3: Senator / Non-Admin Route Guards ---
@@ -120,8 +133,8 @@ const adminNavHtml = rootMock.innerHTML;
 
 assert(adminNavHtml.includes('<div class="nav-group-title">Main</div>'), "Sidebar contains Main navigation group.");
 assert(adminNavHtml.includes('<div class="nav-group-title">Senate Operations</div>'), "Sidebar contains Senate Operations navigation group.");
-assert(adminNavHtml.includes('<div class="nav-group-title">Public</div>'), "Sidebar contains Public navigation group.");
-assert(adminNavHtml.includes('<div class="nav-group-title">Admin</div>'), "Sidebar contains Admin navigation group.");
+assert(adminNavHtml.includes('<div class="nav-group-title">Public Records</div>'), "Sidebar contains Public Records navigation group.");
+assert(adminNavHtml.includes('<div class="nav-group-title">Administration</div>'), "Sidebar contains Administration navigation group.");
 
 // Public Viewer nav scope
 globalThis.window.location.hash = "#/public/archive";
@@ -129,8 +142,8 @@ renderApp(rootMock, { currentUserId: publicUser.id });
 const publicNavHtml = rootMock.innerHTML;
 assert(!publicNavHtml.includes('<div class="nav-group-title">Main</div>'), "Public Viewer must not see Main group.");
 assert(!publicNavHtml.includes('<div class="nav-group-title">Senate Operations</div>'), "Public Viewer must not see Senate Operations group.");
-assert(!publicNavHtml.includes('<div class="nav-group-title">Admin</div>'), "Public Viewer must not see Admin group.");
-assert(publicNavHtml.includes('<div class="nav-group-title">Public</div>'), "Public Viewer must see Public group.");
+assert(!publicNavHtml.includes('<div class="nav-group-title">Administration</div>'), "Public Viewer must not see Administration group.");
+assert(publicNavHtml.includes('<div class="nav-group-title">Public Records</div>'), "Public Viewer must see Public Records group.");
 
 
 // --- LEGISLATION FILTER/SORT VALIDATION ---
@@ -156,7 +169,7 @@ assert(chairLegislationHtml.includes('Textbook Affordability Resolution'), "Comm
 
 
 // --- REVIEW QUEUE SCHEDULING FORM VALIDATION ---
-const testBill = bills.find(b => b.id === "bill-textbook-costs");
+const testBill = bills.find(b => b.id === "bill-meal-plan");
 const originalStatus = testBill.status;
 testBill.status = "Committee Report Submitted";
 const chairOfSenateUser = userById("user-luis");

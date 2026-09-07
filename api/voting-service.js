@@ -5,6 +5,10 @@ import { addAuditLog, addStatusEvent, getSenatorByUserId, requireBill } from "./
 
 export const VOTE_CHOICES = ["Yes", "No", "Abstain", "Present"];
 
+export function calculateQuorumRequired(senatorsOnRoll) {
+  return Math.floor(Number(senatorsOnRoll || 0) / 2) + 1;
+}
+
 export function listVoteSessions(db) {
   return all(db, "SELECT * FROM vote_sessions ORDER BY created_at DESC");
 }
@@ -189,7 +193,7 @@ function getVotingBlockedReason(db, actor, session) {
 function calculateQuorum(db, voteSessionId) {
   const session = requireVoteSession(db, voteSessionId);
   const eligibleCount = get(db, "SELECT COUNT(*) AS count FROM senator_profiles WHERE active_status = 'active' AND voting_eligible = 1").count;
-  const quorumRequired = session.quorum_required || Math.ceil(eligibleCount / 2);
+  const quorumRequired = session.quorum_required || calculateQuorumRequired(eligibleCount);
   const participatingCount = getSubmittedVoteCount(db, voteSessionId);
   return { quorumRequired, participatingCount, quorumMet: participatingCount >= quorumRequired };
 }

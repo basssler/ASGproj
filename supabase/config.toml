@@ -1,0 +1,38 @@
+# Local CLI configuration only. This does not configure a hosted project.
+# Reference: https://supabase.com/docs/guides/local-development/cli/config
+project_id = "asg-senate-legislative-portal"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+# The private senate schema must never be exposed here.
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+# Project settings inspected: hosted PostgreSQL 17.6.1.166.
+
+[db.seed]
+enabled = false
+sql_paths = []
+# Development fixtures require their explicit disposable-database opt-in and
+# are never part of a default start, reset, or remote migration push.
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3001"
+additional_redirect_urls = ["http://localhost:3001/"]
+enable_signup = false
+enable_anonymous_sign_ins = false
+
+[auth.email]
+enable_signup = false
+enable_confirmations = true
+double_confirm_changes = true
+
+[auth.sms]
+enable_signup = false

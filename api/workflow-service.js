@@ -53,7 +53,7 @@ export function submitBillDraft(db, actor, input) {
     const billId = `bill-${slugify(input.title)}-${Date.now()}`;
     const revisionId = `revision-${slugify(input.title)}-1-${Date.now()}`;
     const billNumber = nextBillNumber(db);
-    run(db, "INSERT INTO bills VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", billId, billNumber, trim(input.title), input.billType || "Bill", senator.id, input.assignedCommitteeId, "Draft Submitted", revisionId, null, null, null, null, null, now, now);
+    run(db, "INSERT INTO bills VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", billId, billNumber, input.session || "2025-2026", trim(input.title), input.billType || "Bill", senator.id, input.assignedCommitteeId, "Draft Submitted", revisionId, null, null, null, null, null, now, now);
     run(db, "INSERT INTO bill_revisions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", revisionId, billId, 1, trim(input.documentUrl) || "Draft document placeholder", trim(input.plainEnglishSummary), "Initial submission.", trim(input.notesToReviewers) || "", actor.id, null, now);
     addStatusEvent(db, { billId, fromStatus: null, toStatus: "Draft Submitted", actorUserId: actor.id, reason: "Bill draft submitted.", notes: "Initial draft created by sponsor." });
     addAuditLog(db, { actorUserId: actor.id, actionType: "bill.draft.submitted", entityType: "Bill", entityId: billId, oldValue: null, newValue: "Draft Submitted", reason: "Bill draft submitted.", metadata: { billRevisionId: revisionId } });
@@ -149,14 +149,16 @@ export function submitCommitteeReport(db, actor, billId, input) {
     if (bill.status !== "Committee Report Pending") throw badRequest("Committee report can only be submitted after committee referral.");
     if (!canSubmitCommitteeReport(db, actor, bill)) throw forbidden("Only the assigned committee chair can submit this committee report.");
     if (!COMMITTEE_RECOMMENDATIONS.includes(input.recommendation)) throw badRequest("Recommendation must be Pass, Pass with Amendments, Do Not Pass, or Hold.");
+    if (input.meetingId && !get(db, "SELECT id FROM meetings WHERE id = ?", input.meetingId)) throw badRequest("Committee report meeting must be an existing Senate meeting.");
+    const committeeVoteTotals = normalizeCommitteeVoteTotals(input);
     if (!trim(input.reportText)) throw badRequest("Report text is required.");
     if (get(db, "SELECT id FROM committee_reports WHERE bill_id = ?", bill.id)) throw badRequest("A committee report already exists for this bill.");
     const now = nowIso();
     const reportId = `report-${slugify(bill.title)}-${Date.now()}`;
-    run(db, "INSERT INTO committee_reports VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", reportId, bill.id, bill.assigned_committee_id, trim(input.reportTitle) || `${bill.title} Committee Report`, input.recommendation, trim(input.reportText), trim(input.amendmentsSummary) || "No amendments recommended.", "submitted", actor.id, now, now, now, now);
+    run(db, "INSERT INTO committee_reports VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", reportId, bill.id, bill.assigned_committee_id, input.meetingId || null, trim(input.reportTitle) || `${bill.title} Committee Report`, input.recommendation, committeeVoteTotals.yes, committeeVoteTotals.no, committeeVoteTotals.abstain, trim(input.reportText), trim(input.amendmentsSummary) || "No amendments recommended.", "submitted", actor.id, now, now, now, now);
     run(db, "UPDATE bills SET committee_report_id = ?, status = ?, updated_at = ? WHERE id = ?", reportId, "Committee Report Submitted", now, bill.id);
     addStatusEvent(db, { billId: bill.id, fromStatus: bill.status, toStatus: "Committee Report Submitted", actorUserId: actor.id, reason: "Committee chair submitted committee report.", notes: `Recommendation: ${input.recommendation}.` });
-    addAuditLog(db, { actorUserId: actor.id, actionType: "committee_report.submitted", entityType: "Bill", entityId: bill.id, oldValue: bill.status, newValue: "Committee Report Submitted", reason: "Committee report submitted before Second Reading.", metadata: { committeeReportId: reportId, recommendation: input.recommendation } });
+    addAuditLog(db, { actorUserId: actor.id, actionType: "committee_report.submitted", entityType: "Bill", entityId: bill.id, oldValue: bill.status, newValue: "Committee Report Submitted", reason: "Committee report submitted before Second Reading.", metadata: { committeeReportId: reportId, recommendation: input.recommendation, committeeVoteTotals } });
     return getBillContext(db, bill.id);
   });
 }
@@ -303,6 +305,16 @@ function nextBillNumber(db) {
 
 function trim(value) {
   return typeof value === "string" ? value.trim() : "";
+}
+
+function normalizeCommitteeVoteTotals(input) {
+  const yes = Number(input.committeeYesCount || 0);
+  const no = Number(input.committeeNoCount || 0);
+  const abstain = Number(input.committeeAbstainCount || 0);
+  if (![yes, no, abstain].every((value) => Number.isInteger(value) && value >= 0)) {
+    throw badRequest("Committee vote totals must be non-negative whole numbers.");
+  }
+  return { yes, no, abstain };
 }
 
 function nowIso() {

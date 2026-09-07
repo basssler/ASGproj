@@ -1,6 +1,6 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
+import { extname, join, relative, resolve } from "node:path";
 
 const root = process.cwd();
 const port = Number(process.env.PORT || 4173);
@@ -17,10 +17,20 @@ const contentTypes = {
 
 const server = createServer((request, response) => {
   const url = new URL(request.url || "/", `http://localhost:${port}`);
-  const requestedPath = url.pathname === "/" ? "/index.html" : url.pathname;
-  const filePath = normalize(join(root, requestedPath));
+  if (url.pathname === "/api/config") {
+    response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    response.end(JSON.stringify({ mode: "demo" }));
+    return;
+  }
+  let requestedPath;
+  try { requestedPath = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname); }
+  catch { response.writeHead(400); response.end("Invalid path"); return; }
+  const filePath = resolve(root, `.${requestedPath}`);
+  const pathWithinRoot = relative(root, filePath).replaceAll("\\", "/");
+  const allowed = ["index.html", "main.js", "styles.css"].includes(pathWithinRoot) ||
+    /^(components|lib|assets)\//.test(pathWithinRoot);
 
-  if (!filePath.startsWith(root) || !existsSync(filePath) || statSync(filePath).isDirectory()) {
+  if (!allowed || pathWithinRoot.split("/").some((part) => part.startsWith(".")) || !existsSync(filePath) || statSync(filePath).isDirectory()) {
     response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     response.end("Not found");
     return;
@@ -32,6 +42,6 @@ const server = createServer((request, response) => {
   createReadStream(filePath).pipe(response);
 });
 
-server.listen(port, () => {
-  console.log(`ASG Senate Legislative Portal running at http://localhost:${port}`);
+server.listen(port, "127.0.0.1", () => {
+  console.log(`ASG Senate demonstration running at http://127.0.0.1:${port}`);
 });

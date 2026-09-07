@@ -1,6 +1,7 @@
 import { findVoteSessionsByMeetingId, voteSessions } from "../../lib/mock/vote-sessions.js";
 import { getPublicClosedVotePayload, getPublicOpenVotePayload } from "../../lib/voting.js";
 import { formatDate } from "../legislation/legislation-tracker.js";
+import { escapeHtml } from "../../lib/html.js";
 
 export function renderPublicVotePopout({ meeting }) {
   const openSessions = voteSessions.filter((session) => session.status === "Open");
@@ -46,7 +47,7 @@ export function renderPublicVotePopout({ meeting }) {
         <span class="material-symbols-outlined" aria-hidden="true">account_balance</span>
         <div>
           <p class="eyebrow">ASG Senate</p>
-          <h2 class="card-title">Public Vote Display</h2>
+          <h1 class="card-title">Public Vote Display</h1>
         </div>
       </div>
       <div class="projection-empty">
@@ -59,8 +60,8 @@ export function renderPublicVotePopout({ meeting }) {
 }
 
 function renderOpenPayload(payload) {
-  const progress = payload.participatingCount
-    ? Math.min(100, Math.round((payload.submittedCount / payload.participatingCount) * 100))
+  const progress = payload.quorumRequired
+    ? Math.min(100, Math.round((payload.submittedCount / payload.quorumRequired) * 100))
     : 0;
   return `
     <article class="card public-popout projection-card" data-testid="public-vote-popout" id="public-popout-${payload.voteSessionId}" data-public-vote-status="Open">
@@ -68,23 +69,24 @@ function renderOpenPayload(payload) {
         <span class="material-symbols-outlined" aria-hidden="true">account_balance</span>
         <div>
           <p class="eyebrow">ASG Senate Live Voting Portal</p>
-          <h2 class="card-title">Public Vote Display</h2>
+          <h1 class="card-title">Public Vote Display</h1>
         </div>
         <span class="live-sync"><span></span>Live Sync Active</span>
       </div>
       <div class="projection-body">
-        <p class="projection-bill-id">${payload.billId}</p>
-        <h3>${payload.billTitle}</h3>
-        <p class="projection-motion">${payload.motionText}</p>
+        <p class="projection-bill-id">${escapeHtml(payload.billId)}</p>
+        <h3>${escapeHtml(payload.billTitle)}</h3>
+        <p class="projection-motion">${escapeHtml(payload.motionText)}</p>
         <span class="projection-status">Vote Open</span>
         <section class="projection-count-card">
           <p class="eyebrow">Votes submitted</p>
-          <div class="projection-count"><strong>${payload.submittedCount}</strong><span>/ ${payload.participatingCount}</span></div>
+          <div class="projection-count"><strong>${payload.submittedCount}</strong><span>votes recorded</span></div>
           <div class="progress-track"><div style="width: ${progress}%;"></div></div>
           <div class="projection-quorum">
             <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
             Quorum requirement: ${payload.quorumRequired}
           </div>
+          <p class="card-copy">${payload.timerSeconds ? `${payload.timerSeconds} seconds on the vote timer` : "The Chair has not set an automatic close timer."}</p>
         </section>
         <div class="note">Vote totals, individual choices, and final result are hidden while voting is open.</div>
       </div>
@@ -99,14 +101,14 @@ function renderClosedPayload(payload) {
         <span class="material-symbols-outlined" aria-hidden="true">account_balance</span>
         <div>
           <p class="eyebrow">ASG Senate Vote Record</p>
-          <h2 class="card-title">Public Vote Display</h2>
+          <h1 class="card-title">Public Vote Display</h1>
         </div>
-        <span class="chip ${payload.finalResult === "Passed" ? "chip-success" : "chip-danger"}">${payload.finalResult}</span>
+        <span class="chip ${payload.finalResult === "Passed" ? "chip-success" : "chip-danger"}">${escapeHtml(payload.finalResult)}</span>
       </div>
       <div class="projection-body">
-        <p class="projection-bill-id">${payload.billId}</p>
-        <h3>${payload.billTitle}</h3>
-        <p class="projection-motion">${payload.motionText}</p>
+        <p class="projection-bill-id">${escapeHtml(payload.billId)}</p>
+        <h3>${escapeHtml(payload.billTitle)}</h3>
+        <p class="projection-motion">${escapeHtml(payload.motionText)}</p>
         <div class="result-grid">
           ${resultTile("Yes", payload.yesCount, "primary")}
           ${resultTile("No", payload.noCount, "")}
@@ -143,10 +145,10 @@ function renderClosedPayload(payload) {
                 .map(
                   (record) => `
                     <tr>
-                      <td>${record.displayName}</td>
-                      <td>${record.constituency}</td>
-                      <td>${record.committee}</td>
-                      <td>${record.choice}</td>
+                      <td>${escapeHtml(record.displayName)}</td>
+                      <td>${escapeHtml(record.constituency)}</td>
+                      <td>${escapeHtml(record.committee)}</td>
+                      <td>${escapeHtml(record.choice)}</td>
                       <td>${formatDate(record.submittedAt)}</td>
                     </tr>
                   `,

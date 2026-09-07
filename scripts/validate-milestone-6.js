@@ -122,8 +122,10 @@ assert(!detailHtml.includes("Audit Placeholders"), "Public bill detail hides int
 assert(!detailHtml.includes("Private Rejection Notes"), "Public bill detail hides private notes.");
 
 assert(searchPublicBillRecords("Parking").some((record) => record.billId === passedBill.id), "Search returns matching public records.");
-assert(filterPublicBillRecords({ committeeId: "committee-student-affairs" }).some((record) => record.billId === passedBill.id), "Committee filter works.");
+assert(filterPublicBillRecords({ committeeId: "committee-infrastructure" }).some((record) => record.billId === passedBill.id), "Committee filter works.");
 assert(filterPublicBillRecords({ result: "Failed" }).some((record) => record.billId === failedClosed.bill.id), "Status/result filter works.");
+assert(filterPublicBillRecords({ session: "2025-2026" }).some((record) => record.billId === passedBill.id), "Session filter works.");
+assert(renderPublicBillArchive({ session: "2025-2026" }).includes("2025-2026"), "Public archive renders session filter and record session.");
 
 assert(findStatusEventsByBillId(passedBill.id).some((event) => event.toStatus === "Public Record Published"), "Publishing creates status event.");
 assert(auditLogs.some((entry) => entry.actionType === "public_record.published" && entry.entityId === passedPublish.publicBillRecord.id), "Publishing creates audit placeholder.");
@@ -148,28 +150,35 @@ function scheduledVoteFixture(title) {
     senatorProfile,
     title,
     billType: "Bill",
-    assignedCommitteeId: membership.committeeId,
+    sponsorSenatorProfileId: "senator-amara",
     plainEnglishSummary: `${title} validation summary.`,
+    documentUrl: "https://example.edu/validation-publication",
+    citationsConfirmed: true,
+    undergraduateScopeConfirmed: true,
+    submissionMethod: "Online platform",
   });
   assert(draft.ok, `${title}: draft created.`);
   assert(fileBillByProTempore({ user: userById("user-jackson"), billId: draft.bill.id }).ok, `${title}: filed.`);
   assert(acceptBillForFirstReadingByChair({ user: luisUser, billId: draft.bill.id }).ok, `${title}: accepted.`);
-  assert(scheduleFirstReading({ user: luisUser, billId: draft.bill.id, meetingId: "meeting-2026-05-28" }).ok, `${title}: first reading scheduled.`);
+  assert(scheduleFirstReading({ user: luisUser, billId: draft.bill.id, meetingId: "meeting-2026-09-08" }).ok, `${title}: first reading scheduled.`);
   assert(completeFirstReading({ user: luisUser, billId: draft.bill.id }).ok, `${title}: first reading complete.`);
-  assert(referBillToCommittee({ user: luisUser, billId: draft.bill.id, committeeId: "committee-student-affairs" }).ok, `${title}: referred.`);
+  assert(referBillToCommittee({ user: luisUser, billId: draft.bill.id, committeeId: "committee-campus-life" }).ok, `${title}: referred.`);
   const report = submitCommitteeReport({
     user: mayaUser,
     billId: draft.bill.id,
     reportTitle: `${title} Committee Report`,
     recommendation: "Pass",
     reportText: "The committee recommends passage.",
+    rationale: "The proposal is ready for Senate consideration.",
+    recommendationWasUnanimous: true,
+    majorityReport: "The committee unanimously recommends passage.",
     amendmentsSummary: "No amendments recommended.",
   });
   assert(report.ok, `${title}: report submitted.`);
   const scheduled = scheduleSecondReadingVote({
     user: luisUser,
     billId: draft.bill.id,
-    meetingId: "meeting-2026-05-28",
+    meetingId: "meeting-2026-09-08",
     motionText: `Motion to pass ${title}.`,
     billRevisionId: draft.bill.currentRevisionId,
     committeeReportId: report.report.id,

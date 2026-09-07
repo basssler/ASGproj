@@ -1,3 +1,15 @@
 node_modules/
 data/*.sqlite
 data/*.sqlite-*
+.env
+.env.*
+!.env.example
+backups/
+output/
+.playwright-cli/
+supabase/.temp/
+supabase/.branches/
+private-launch/
+.api-server*.log
+.static-server*.log
+.playwright-mcp/

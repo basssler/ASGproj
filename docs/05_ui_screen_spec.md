@@ -60,9 +60,9 @@ Purpose: Show the authoritative bill record and timeline.
 
 Primary users: Senator, Committee Chair, Chair of Senate, Pro Tempore, Admin, Public Viewer for public-safe version.
 
-Visible data: Bill ID, title, sponsor, co-sponsors, committee, type, status, current revision, First Reading date, committee report, scheduled vote, final result, timeline.
+Visible data: Bill ID, title, session, sponsor, co-sponsors, committee, type, status, current revision, selected First Reading meeting/date, committee report, scheduled vote, final result, timeline.
 
-Allowed actions: Role-dependent filing, Chair review, resubmit, schedule First Reading, mark First Reading complete, refer to committee, submit committee report, schedule Second Reading/vote, view public-safe record.
+Allowed actions: Role-dependent filing, Chair review, resubmit, schedule First Reading to an existing Senate meeting, mark First Reading complete, refer to committee, submit committee report, schedule Second Reading/vote, view public-safe record.
 
 Permission rules: Private drafts and rejection notes are not public. Filing controls are Pro Tempore-only. Accept/reject controls are Chair-only in the MVP.
 
@@ -105,9 +105,9 @@ Purpose: Create and view committee reports required before Second Reading/vote s
 
 Primary users: Committee Chair, Chair of Senate, Pro Tempore, Admin. Exact edit permissions unresolved.
 
-Visible data: Bill, committee, report recommendation, report text, amendments summary, status, submitted by, submitted date.
+Visible data: Bill, committee, committee meeting/date, report recommendation, committee vote totals, generated report preview, report text, amendments summary, status, submitted by, submitted date.
 
-Allowed actions: Submit committee report after Chair referral.
+Allowed actions: Submit committee report after Chair referral with report-level committee vote totals.
 
 Permission rules: Public can only see published/attached public-safe reports.
 
@@ -116,11 +116,11 @@ Empty states: No report created for bill.
 Error states: Missing recommendation; missing report text; unauthorized edit.
 
 ## Meeting Agenda Page
-Purpose: Organize meeting agenda sections, First Readings, committee reports, and Second Reading/vote scheduling.
+Purpose: Organize the adopted regular meeting order and identify First Reading, committee report, and Second Reading/vote items within Old Business or New Business.
 
 Primary users: Senator, Chair of Senate, Pro Tempore, Admin, Public Viewer for public-safe agenda.
 
-Visible data: Meeting date/time/location, agenda sections, bill references, motion text, vote status.
+Visible data: Meeting date/time/location, all adopted agenda sections in order, preliminary and official publication timestamps, bill references, item kind, motion text, and vote status.
 
 Allowed actions: Schedule First Reading, mark First Reading complete, refer to committee, schedule Second Reading/vote after report submission. Opening votes is later.
 
@@ -182,7 +182,7 @@ Purpose: Publish searchable public legislation and final vote records.
 
 Primary users: Public Viewer, senators, admins.
 
-Visible data: Public bill metadata, status, sponsor, committee, public summary, final result, closed vote totals, roll-call after publication.
+Visible data: Public bill metadata, session, status, sponsor, committee, public summary, final result, closed vote totals, roll-call after publication.
 
 Allowed actions: Search, filter, view record.
 

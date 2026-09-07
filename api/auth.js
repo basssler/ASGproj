@@ -1,13 +1,5 @@
-import { forbidden } from "./errors.js";
-import { get } from "./db.js";
-
-export function actorFromRequest(db, req) {
-  const actorId = req.header("x-user-id") || req.body?.actorUserId;
-  if (!actorId) throw forbidden("Actor user is required.");
-  const user = get(db, "SELECT * FROM users WHERE id = ? AND is_active = 1", actorId);
-  if (!user) throw forbidden("Active actor user was not found.");
-  return user;
-}
+// Role predicates retained for the isolated SQLite regression services.
+// Runtime identity verification lives in supabase-gateway.js and database RPCs.
 
 export function isSenator(user) {
   return ["Senator", "Committee Chair", "Chair of Senate", "Pro Tempore"].includes(user?.role);

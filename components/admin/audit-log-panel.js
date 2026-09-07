@@ -1,11 +1,13 @@
 import { canViewAuditLog, getVisibleAuditLogsForUser } from "../../lib/audit.js";
+import { escapeHtml } from "../../lib/html.js";
 import { formatDate } from "../legislation/legislation-tracker.js";
 
-export function renderAuditLogPanel({ user, limit = 12 } = {}) {
+export function renderAuditLogPanel({ user, limit = 12, headingLevel = 2 } = {}) {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
   if (!canViewAuditLog(user)) {
     return `
       <article class="card" data-testid="audit-log-panel">
-        <h2 class="card-title">Audit Log</h2>
+        <${Heading} class="card-title">Audit Log</${Heading}>
         <div class="empty-state">Audit log access is restricted.</div>
       </article>
     `;
@@ -17,7 +19,7 @@ export function renderAuditLogPanel({ user, limit = 12 } = {}) {
       <div class="card-header">
         <div>
           <p class="eyebrow">Audit Log</p>
-          <h2 class="card-title">Recent Sensitive Actions</h2>
+          <${Heading} class="card-title">Recent Sensitive Actions</${Heading}>
           <p class="card-copy">Append-only records for workflow and correction actions.</p>
         </div>
       </div>
@@ -47,11 +49,11 @@ export function renderAuditLogPanel({ user, limit = 12 } = {}) {
 
 function renderAuditRow(entry) {
   return `
-    <tr data-audit-log-id="${entry.id}">
-      <td>${entry.actionType}</td>
-      <td>${entry.entityType}: ${entry.entityId}</td>
-      <td>${entry.actorUserId}</td>
-      <td>${entry.reason}</td>
+    <tr data-audit-log-id="${escapeHtml(entry.id)}">
+      <td>${escapeHtml(entry.actionType)}</td>
+      <td>${escapeHtml(entry.entityType)}: ${escapeHtml(entry.entityId)}</td>
+      <td>${escapeHtml(entry.actorUserId)}</td>
+      <td>${escapeHtml(entry.reason)}</td>
       <td>${formatDate(entry.createdAt)}</td>
     </tr>
   `;
